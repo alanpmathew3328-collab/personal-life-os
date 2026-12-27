@@ -46,7 +46,8 @@ const KEY="personalLifeOS_v1",SNAP=KEY+"_preupgrade",UNDO=KEY+"_beforerestore";
 const CORE={tasks:["✅","My Tasks"],notes:["📝","Daily Notes"],calendar:["📅","Calendar"],habits:["🌱","Habit Tracker"],study:["📚","Study Planner"],goals:["🎯","Goals & Dreams"],expenses:["💰","Expense Tracker"],routine:["⏰","Daily Routine"],ideas:["💡","Ideas & Projects"],shopping:["🛒","Shopping List"],records:["📁","Important Records"],journal:["📖","Journal & Memories"]};
 const MODS=[["🤖","JARVIS Assistant"],["🗓️","Daily Life"],["🎓","Study & Assignments"],["🧠","GK, Affairs & Quiz"],["🗣️","Language Learning"],["🎤","Communication Skills"],["✝️","Bible Companion"],["⚙️","AI & Digital Skills"],["🛡️","Cybersecurity"],["📚","Book World"],["🏃","Fitness & Wellbeing"],["🥗","Food & Nutrition"],["❤️","Health & Care"],["💳","Money Manager"],["🏠","Room & Life Organizer"],["✈️","Travel Planner"],["🧩","Brain Training"],["🌍","World Explorer"],["⚖️","Decision Assistant"],["🏆","Skill Challenge"],["📊","Progress Dashboard"],["🔎","Knowledge Hub"],["📵","Digital Wellbeing"]];
 const ALL={...CORE};MODS.forEach((m,i)=>ALL["m"+(i+1)]=m);
-  /* ---------- storage ---------- */
+
+/* ---------- storage ---------- */
 let data={},locked=false,cur="",timers=[],cleanup=[];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -193,7 +194,139 @@ function command(q){
  if(m=l.match(/^(?:search|find) (.+)/)){const h=[];Object.keys(ALL).forEach(k=>data[k].forEach(a=>{if((a.title+" "+a.detail).toLowerCase().includes(m[1]))h.push(a.title+" ("+ALL[k][1]+")")}));return h.join("; ")||"Nothing found"}
  return"I understand: add task …, spent 50 on …, pending, search …, open …, time. I am a built-in command helper, not a real AI.";
 }
-   Object.keys(ALL).filter(k=>data[k].length).forEach(k=>{const n=data[k].length,d=data[k].filter(a=>a.done).length;card(b,`${ALL[k][0]} ${ALL[k][1]} <small>${d}/${n} done</small><div class="bar"><i style="width:${d/n*100}%"></i></div>`)});
+
+const VERSES=[["Psalm 23:1","The LORD is my shepherd; I shall not want."],["Philippians 4:13","I can do all things through Christ which strengtheneth me."],["Proverbs 3:5","Trust in the LORD with all thine heart; and lean not unto thine own understanding."],["Psalm 119:105","Thy word is a lamp unto my feet, and a light unto my path."],["Matthew 11:28","Come unto me, all ye that labour and are heavy laden, and I will give you rest."],["Psalm 46:1","God is our refuge and strength, a very present help in trouble."],["1 Peter 5:7","Casting all your care upon him; for he careth for you."],["Psalm 118:24","This is the day which the LORD hath made; we will rejoice and be glad in it."]];
+const QUIZ=[["Capital of Australia?","Canberra","Sydney","Melbourne"],["Which planet is called the Red Planet?","Mars","Venus","Jupiter"],["Chemical symbol of gold?","Au","Ag","Go"],["Who wrote India's national anthem?","Rabindranath Tagore","Bankim Chandra Chatterjee","Sarojini Naidu"],["Largest ocean?","Pacific","Atlantic","Indian"],["The Indian Constitution came into force in?","1950","1947","1952"],["HTTPS mainly provides?","Encrypted connection","Faster Wi-Fi","Free storage"],["How many bones in an adult human body?","206","186","226"]];
+const dayNum=()=>Math.floor((Date.now()+19800000)/864e5);
+
+const TOOLS={
+calendar(b){
+ let m=new Date();m.setDate(1);const c=card(b,"");
+ const draw=()=>{const y=m.getFullYear(),mo=m.getMonth(),n=new Date(y,mo+1,0).getDate();
+  c.innerHTML=`<div class="row"><button>‹</button><b style="text-align:center">${m.toLocaleString("en",{month:"long",year:"numeric"})}</b><button>›</button></div><div class="cal">${[..."SMTWTFS"].map(d=>`<small>${d}</small>`).join("")}${"<i></i>".repeat(new Date(y,mo,1).getDay())}${Array.from({length:n},(_,i)=>{const d=day(new Date(y,mo,i+1));return`<button data-d="${d}" class="${data.calendar.some(a=>a.date===d)?"has":"ghost"} ${d===day()?"today":""}">${i+1}</button>`}).join("")}</div><button id="ics">Send events to phone calendar (.ics)</button>`;
+  const [p,q]=c.querySelectorAll(".row button");p.onclick=()=>{m.setMonth(mo-1);draw()};q.onclick=()=>{m.setMonth(mo+1);draw()};
+  c.querySelectorAll("[data-d]").forEach(e=>e.onclick=()=>{$("eDate").value=e.dataset.d;$("eT").focus()});
+  $("ics").onclick=()=>{const t=s=>String(s||"").replace(/([\\;,])/g,"\\$1").replace(/\r?\n/g,"\\n"),ev=data.calendar.filter(a=>a.date);
+   if(!ev.length)return alert("Add an event with a date first");
+   dl(["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//JARVIS//EN",...ev.flatMap(a=>["BEGIN:VEVENT","UID:"+a.id+"@jarvis","DTSTAMP:"+new Date().toISOString().replace(/[-:]|\.\d+/g,""),"DTSTART;VALUE=DATE:"+a.date.replace(/-/g,""),"SUMMARY:"+t(a.title),"DESCRIPTION:"+t(a.detail),"END:VEVENT"]),"END:VCALENDAR"].join("\r\n"),"jarvis-events.ics","text/calendar")};
+ };draw();
+},
+study(b){timer(b,25,"Focus session")},
+m1(b){
+ const c=card(b,`<small>Offline command helper. Try “add task revise maths” or “spent 40 on tea”.</small><div id="log"></div><input id="q" placeholder="Type a command"><button id="send">Send</button><button id="mic">🎙 Speak</button><label><input type="checkbox" id="tts"> Read replies aloud</label>`);
+ const run=()=>{const q=$("q").value.trim();if(!q)return;const r=command(q);$("log").insertAdjacentHTML("beforeend",`<p><b>You:</b> ${esc(q)}<br><b>JARVIS:</b> ${esc(r)}</p>`);$("q").value="";if($("tts").checked)say(r)};
+ $("send").onclick=run;$("q").onkeydown=e=>{if(e.key==="Enter")run()};
+ $("mic").onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return alert("Voice input is not supported in this browser");const r=new R();r.lang="en-IN";r.onresult=e=>{if($("q")){$("q").value=e.results[0][0].transcript;run()}};r.onerror=e=>alert("Voice error: "+e.error);r.start();cleanup.push(()=>r.abort())};
+ card(b,`Need real AI answers? Copy your question and paste it into an AI app.<br><button id="cp">Copy question</button>`);
+ $("cp").onclick=()=>navigator.clipboard.writeText($("q").value).then(()=>alert("Copied"),()=>alert("Copy failed"));
+},
+m2(b){
+ const t=day(),sec=(k,list)=>card(b,`<b>${ALL[k][0]} ${ALL[k][1]}</b><br>${list.map(a=>"• "+esc((a.time?a.time+" ":"")+a.title)).join("<br>")||"<small>Nothing</small>"}<br><button onclick="go('${k}')">Open</button>`);
+ sec("tasks",data.tasks.filter(a=>!a.done));sec("calendar",data.calendar.filter(a=>a.date===t));
+ sec("routine",[...data.routine].sort((a,b)=>(a.time||"99").localeCompare(b.time||"99")));
+ sec("habits",data.habits.filter(a=>!(a.days||[]).includes(t)));sec("shopping",data.shopping.filter(a=>!a.done));
+},
+m3(b){
+ const due=data.m3.filter(a=>!a.done&&a.date).sort((a,b)=>a.date.localeCompare(b.date));
+ card(b,"<b>Due next</b><br>"+(due.slice(0,5).map(a=>`${a.date<day()?"⚠️ ":""}${esc(a.date)} · ${esc(a.title)}`).join("<br>")||"<small>No dated assignments</small>"));
+ timer(b,25,"Study timer");
+},
+m4(b){
+ const c=card(b,"");let score=0,n=0;
+ const next=()=>{const q=rand(QUIZ),o=q.slice(1).sort(()=>Math.random()-.5);
+  c.innerHTML=`<small>Score ${score}/${n}</small><p><b>${q[0]}</b></p>`;
+  o.forEach(v=>{const e=document.createElement("button");e.textContent=v;e.onclick=()=>{n++;const ok=v===q[1];score+=ok;alert(ok?"Correct!":"Answer: "+q[1]);next()};c.appendChild(e)})};next();
+ const r=card(b,`<button>Review one of my questions</button><p></p>`);
+ r.firstChild.onclick=()=>{if(!data.m4.length)return alert("Add your own questions below");const q=rand(data.m4);r.lastChild.textContent=q.title;setTimeout(()=>alert("Answer: "+(q.detail||"not entered")),2500)};
+ card(b,"<b>Current affairs (live websites)</b><br>"+link("PIB","https://pib.gov.in")+link("BBC World","https://www.bbc.com/news/world")+link("The Hindu","https://www.thehindu.com"));
+},
+m5(b){
+ const c=card(b,`<b>Flashcards</b> <small>(add “word = meaning” below)</small><div class="big">—</div><select id="lg"><option value="en-IN">English</option><option value="hi-IN">Hindi</option><option value="es-ES">Spanish</option><option value="fr-FR">French</option><option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option></select><button>Next</button><button>Flip</button><button>🔊 Listen</button>`);
+ let w,side=0;const out=c.querySelector(".big"),[n,f,s]=c.querySelectorAll("button");
+ const show=()=>out.textContent=w?(w[side]||"(no meaning)"):"Add words first";
+ n.onclick=()=>{if(data.m5.length){const a=rand(data.m5),p=a.title.split("=");w=[p[0].trim(),(p[1]||a.detail).trim()];side=0}show()};
+ f.onclick=()=>{side^=1;show()};s.onclick=()=>w&&say(w[0],$("lg").value);
+ card(b,link("Duolingo","https://www.duolingo.com"));
+},
+m6(b){
+ const P=["Introduce yourself in one minute.","Describe a person who inspires you.","Explain your favourite hobby to a child.","Politely decline an invitation.","Tell a story about a mistake and what you learned.","Give directions from your home to a landmark."];
+ const c=card(b,`<p><b></b></p><button>New prompt</button><button>⏺ Record</button><audio controls hidden style="width:100%"></audio>`);
+ const q=c.querySelector("b"),[n,r]=c.querySelectorAll("button"),au=c.querySelector("audio");let rec;
+ (n.onclick=()=>q.textContent=rand(P))();
+ r.onclick=async()=>{if(rec?.state==="recording"){rec.stop();r.textContent="⏺ Record";return}
+  try{const s=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[];if(cur!=="m6"){s.getTracks().forEach(t=>t.stop());return}
+   rec=new MediaRecorder(s);rec.ondataavailable=e=>parts.push(e.data);rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());au.src=URL.createObjectURL(new Blob(parts,{type:rec.mimeType}));au.hidden=false};rec.start();r.textContent="⏹ Stop";cleanup.push(()=>rec.state==="recording"&&rec.stop())}catch(e){alert("Microphone not available")}};
+ timer(b,1,"Speaking timer");
+},
+m7(b){
+ const v=VERSES[dayNum()%VERSES.length],c=card(b,`<b>Today's verse · ${v[0]} (KJV)</b><p>${v[1]}</p><button>🔊 Listen</button><br>${link("Read the chapter","https://www.biblegateway.com/passage/?search="+encodeURIComponent(v[0].split(":")[0])+"&version=KJV")}`);
+ c.querySelector("button").onclick=()=>say(v[1]);
+},
+m8(b){
+ checks(b,"ai",["Write a clear AI prompt","Fact-check an AI answer","Use a spreadsheet formula","Organise files and cloud backup","Make a simple web page","Learn Git and GitHub basics"]);
+ const c=card(b,`<b>Prompt builder</b><input placeholder="Task"><input placeholder="Who is it for?"><input placeholder="Desired format"><button>Build and copy</button><p></p>`);
+ c.querySelector("button").onclick=()=>{const [t,a,f]=[...c.querySelectorAll("input")].map(e=>e.value);const p=`Task: ${t}\nAudience: ${a}\nFormat: ${f}\nAsk me if anything is unclear.`;c.querySelector("p").textContent=p;navigator.clipboard.writeText(p).catch(()=>{})};
+},
+m9(b){
+ card(b,"⚖️ Practise only on systems you own or have written permission to test.");
+ checks(b,"sec",["Unique passwords in a password manager","Two-factor authentication on","Phone and apps updated","Screen lock enabled","App permissions reviewed","Important data backed up"]);
+ const c=card(b,`<b>Password generator</b><p style="font-family:monospace;font-size:18px"></p><button>Generate</button> <small>Not saved anywhere.</small>`);
+ c.querySelector("button").onclick=()=>{const s="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*?",r=new Uint32Array(18);crypto.getRandomValues(r);c.querySelector("p").textContent=[...r].map(n=>s[n%s.length]).join("")};
+ card(b,link("OWASP Top 10","https://owasp.org/www-project-top-ten/")+link("TryHackMe","https://tryhackme.com")+link("Report cybercrime (India)","https://cybercrime.gov.in"));
+},
+m10(b){const c=card(b,`<input placeholder="Search books online"><button>Search Open Library</button>`);c.querySelector("button").onclick=()=>open("https://openlibrary.org/search?q="+encodeURIComponent(c.querySelector("input").value),"_blank","noopener")},
+m11(b){
+ const c=card(b,"How do you feel today?<br>"),m=x("mood",{});
+ ["😀","🙂","😐","😔","😫"].forEach(e=>{const t=document.createElement("button");t.textContent=e;t.className=m[day()]===e?"":"ghost";t.onclick=()=>{m[day()]=e;save();go("m11")};c.appendChild(t)});
+ timer(b,10,"Workout timer");
+},
+m12(b){
+ const w=x("water",{}),t=day(),c=card(b,`💧 Water today<div class="big">${w[t]||0} glasses</div><button>+1</button><button class="ghost">−1</button>`);
+ c.querySelectorAll("button").forEach((e,i)=>e.onclick=()=>{w[t]=Math.max(0,(w[t]||0)+(i?-1:1));save();go("m12")});
+ checks(b,"food",["Vegetables or fruit today","A protein source today","Regular meals today"]);
+},
+m13(b){
+ card(b,`🚑 Emergency in India: <a href="tel:112">112</a> · Ambulance <a href="tel:108">108</a><br><small>This is a record keeper, not medical advice. For medicine reminders use your phone's alarm.</small>`);
+ checks(b,"care",["Brush teeth twice","Bathe and skin care","Slept enough","Took medicines as prescribed"]);
+},
+m14(b){
+ const mon=day().slice(0,7),inM=a=>(a.date||a.created||"").startsWith(mon),sum=l=>l.reduce((s,a)=>s+(+a.amt||0),0);
+ const inc=sum(data.m14.filter(a=>a.type==="income"&&inM(a))),exp=sum(data.m14.filter(a=>a.type==="expense"&&inM(a)))+sum(data.expenses.filter(inM)),bud=+x("budget",0);
+ const c=card(b,`<b>This month</b><br>Income ₹${inc}<br>Spent ₹${exp} <small>(includes Expense Tracker)</small><br>Balance ₹${inc-exp}${bud?`<div class="bar"><i style="width:${Math.min(100,exp/bud*100)}%"></i></div><small>${exp>bud?"Over budget":"₹"+(bud-exp)+" of budget left"}</small>`:""}<input type="number" placeholder="Monthly budget ₹" value="${bud||""}"><button>Set budget</button><br><small>Older expenses without an amount aren't counted. Edit them to add one.</small>`);
+ c.querySelector("button").onclick=()=>{data._x.budget=+c.querySelector("input").value;save();go("m14")};
+},
+m15(b){const c=card(b,`<input placeholder="Where is my…?"><div></div>`);c.firstChild.oninput=e=>{const q=e.target.value.toLowerCase();c.lastChild.textContent=q?data.m15.filter(a=>a.title.toLowerCase().includes(q)).map(a=>a.title+" → "+(a.detail||"?")).join(" | "):""};checks(b,"room",["Clear desk","Make bed","Laundry","Throw out rubbish"])},
+m16(b){checks(b,"trip",["ID proof","Tickets","Phone charger and power bank","Medicines","Clothes","Toiletries","Cash and cards"]);card(b,link("Indian Railways","https://www.irctc.co.in")+link("Google Maps","https://maps.google.com"))},
+m17(b){
+ const best=x("best",{}),rec=(k,v,low)=>{if(best[k]==null||(low?v<best[k]:v>best[k])){best[k]=v;save()}};
+ let c=card(b,`<b>Quick maths</b> <small>best streak ${best.math||0}</small><p class="big"></p><input type="number" inputmode="numeric"><button>Check</button>`),ans,n=0;
+ const mq=(c)=>{const p=c.querySelector("p"),i=c.querySelector("input"),q=()=>{const a=2+Math.random()*18|0,d=2+Math.random()*11|0;ans=a*d;p.textContent=a+" × "+d;i.value=""};c.querySelector("button").onclick=()=>{if(+i.value===ans){n++;rec("math",n)}else{alert("Answer: "+ans);n=0}q()};q()};mq(c);
+ const m=card(b,`<b>Number memory</b> <small>best ${best.mem||0} digits</small><p class="big">Ready?</p><input inputmode="numeric" placeholder="Type the number"><button>Start</button><button>Check</button>`);
+ let num="",len=3;const [s,k]=m.querySelectorAll("button"),p=m.querySelector("p");
+ s.onclick=()=>{num=Array.from({length:len},()=>Math.random()*10|0).join("");const shown=num;p.textContent=num;m.querySelector("input").value="";setTimeout(()=>{if(shown===num)p.textContent="?"},800+len*400)};
+ k.onclick=()=>{if(!num)return;if(m.querySelector("input").value===num){rec("mem",len);len++;p.textContent="Correct!"}else{p.textContent="It was "+num;len=3}num=""};
+ const r=card(b,`<b>Reaction test</b> <small>best ${best.react||"—"} ms</small><br><button style="width:100%;height:90px">Tap to start</button>`).querySelector("button");let t0=0,w;
+ r.onclick=()=>{if(w){clearTimeout(w);w=0;r.textContent="Too soon! Tap to retry"}else if(t0){const ms=Math.round(performance.now()-t0);t0=0;rec("react",ms,1);r.textContent=ms+" ms. Tap again";r.style.background=""}else{r.textContent="Wait for green…";w=setTimeout(()=>{w=0;t0=performance.now();r.textContent="TAP!";r.style.background="green"},1000+Math.random()*3000)}};
+ cleanup.push(()=>clearTimeout(w));
+},
+m18(b){
+ const c=card(b,`<input placeholder="Country, city or wonder"><button>Explore</button><button>Surprise me</button><div></div><small>Needs internet (Wikipedia).</small>`),[g,s]=c.querySelectorAll("button"),i=c.querySelector("input"),out=c.querySelector("div");
+ g.onclick=async()=>{if(!i.value.trim())return;out.textContent="Loading…";try{const r=await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(i.value.trim()));if(!r.ok)throw 0;const j=await r.json();out.innerHTML=`<h3>${esc(j.title)}</h3><p>${esc(j.extract)}</p>`+link("Wikipedia","https://en.wikipedia.org/wiki/"+encodeURIComponent(j.title))}catch(e){out.textContent="Not found, or you are offline."}};
+ s.onclick=()=>{i.value=rand(["Japan","Kenya","Peru","Iceland","Bhutan","New Zealand","Egypt","Petra","Hampi","Norway"]);g.onclick()};
+},
+m19(b){
+ const c=card(b,`<b>Weighted choice</b><input placeholder="What matters (e.g. cost, time, value)"><textarea rows="4" placeholder="One option per line: name, then a 1-10 score for each factor (10 = best)&#10;Laptop A, 7, 8, 6"></textarea><input placeholder="Importance of each factor, e.g. 3, 1, 2"><button>Score</button><button>Pick randomly</button><p style="white-space:pre-line"></p>`),[i,w]=c.querySelectorAll("input"),t=c.querySelector("textarea"),p=c.querySelector("p"),[s,r]=c.querySelectorAll("button");
+ const rows=()=>t.value.split("\n").map(l=>l.split(",").map(v=>v.trim())).filter(l=>l[0]);
+ s.onclick=()=>{const W=w.value.split(",").map(Number);p.textContent=rows().map(([n,...v])=>[n,v.reduce((a,q,j)=>a+(+q||0)*(W[j]||1),0)]).sort((a,b)=>b[1]-a[1]).map(a=>a[0]+": "+a[1]).join("\n")};
+ r.onclick=()=>{const o=rows();p.textContent=o.length?"→ "+rand(o)[0]:"Add options first"};
+},
+m20(b){
+ const L=["Learn 5 new words","Speak for 2 minutes on any topic","Solve 10 maths questions","Read 10 pages","Write a 100-word story","Tidy one shelf","Learn one keyboard shortcut","Draw something for 10 minutes","Thank someone","Stretch for 5 minutes"];
+ const d=x("challenge",[]),t=day(),c=card(b,`<b>Today's challenge</b><p>${L[dayNum()%L.length]}</p><button>${d.includes(t)?"✔ Completed":"Mark complete"}</button> 🔥 ${streak(d)} day streak`);
+ c.querySelector("button").onclick=()=>{if(!d.includes(t)){d.push(t);save();go("m20")}};
+},
+m21(b){
+ Object.keys(ALL).filter(k=>data[k].length).forEach(k=>{const n=data[k].length,d=data[k].filter(a=>a.done).length;card(b,`${ALL[k][0]} ${ALL[k][1]} <small>${d}/${n} done</small><div class="bar"><i style="width:${d/n*100}%"></i></div>`)});
  const best=x("best",{});card(b,`🔥 Challenge streak: ${streak(x("challenge",[]))}<br>🌱 Best habit streak: ${Math.max(0,...data.habits.map(a=>streak(a.days||[])))}<br>🧩 Maths ${best.math||0} · Memory ${best.mem||0} · Reaction ${best.react||"—"} ms`);
 },
 m22(b){const c=card(b,`<input placeholder="Search all your sections"><div></div>`);c.firstChild.oninput=e=>search(e.target.value,c.lastChild)},
@@ -209,7 +342,145 @@ m23(b){
 function dl(content,name,type){
  const a=document.createElement("a"),u=URL.createObjectURL(content instanceof Blob?content:new Blob([content],{type:type||"application/json"}));
  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
-       if(!clips.length)return alert("Add a video first");
+}
+function backupPage(){
+ let snap=null,undo=null;try{snap=localStorage.getItem(SNAP);undo=localStorage.getItem(UNDO)}catch(e){}
+ $("app").innerHTML=`<h2>💾 Backup & Restore</h2><div class="card">Download all sections and modules as JSON. Photos and videos in the Studio are not stored, so export them there.<br><button id="bk">Download Backup</button>${snap?'<button id="sn">Download pre-upgrade copy</button>':""}</div>
+ <div class="card"><input type="file" id="rf" accept=".json,application/json"><select id="mode"><option value="merge">Merge: add missing entries (safest)</option><option value="replace">Replace sections found in the file</option></select><button id="rs">Restore Backup</button>${undo?'<button id="un" class="red">Undo last restore</button>':""}</div>`;
+ $("bk").onclick=()=>dl(JSON.stringify(data,null,2),"personal-life-os-backup-"+day()+".json");
+ if(snap)$("sn").onclick=()=>dl(snap,"personal-life-os-pre-upgrade.json");
+ if(undo)$("un").onclick=()=>{if(confirm("Return to the data as it was before the last restore?")){const old=data;data=normalise(JSON.parse(undo));if(save()){alert("Done");go("")}else data=old}};
+ $("rs").onclick=async()=>{
+  const f=$("rf").files[0];if(!f)return alert("Choose a backup file first.");
+  let r;try{r=JSON.parse(await f.text());if(!isObj(r)||!Object.keys(ALL).some(k=>Array.isArray(r[k])))throw 0}catch(e){return alert("This is not a JARVIS / Life OS backup file.")}
+  const mode=$("mode").value;if(!confirm(mode==="merge"?"Merge this backup into your data?":"Replace current entries with those in this backup?"))return;
+  const next=normalise(JSON.parse(JSON.stringify(data))),src=normalise(r);
+  Object.keys(ALL).forEach(k=>{if(!Array.isArray(r[k]))return;
+   if(mode==="replace")next[k]=src[k];else{const ids=new Set(next[k].map(a=>a.id));next[k].push(...src[k].filter(a=>!ids.has(a.id)))}});
+  next._x=mode==="replace"?{...next._x,...src._x}:{...src._x,...next._x};
+  try{localStorage.setItem(UNDO,JSON.stringify(data))}catch(e){return alert("Not enough storage to keep a safety copy. Restore cancelled.")}
+  const old=data;data=next;if(save()){alert("Backup restored.");go("")}else data=old;
+ };
+}
+
+/* ---------- studio ---------- */
+function studio(){
+ $("app").innerHTML=`<h2>🎬 Photo & Video Studio</h2><button id="tp">Photo</button><button id="tv">Video</button><div id="st"></div>`;
+ const stop=()=>{cleanup.forEach(f=>f());cleanup=[]};
+ $("tp").onclick=()=>{stop();photo($("st"))};$("tv").onclick=()=>{stop();video($("st"))};photo($("st"));
+}
+const slider=(id,label,min,max,val,step=1)=>`<label><small>${label}</small><input type="range" id="${id}" min="${min}" max="${max}" value="${val}" step="${step}"></label>`;
+const PRESETS={Normal:[100,100,100,100,0,0,0],Vivid:[105,115,100,145,0,0,0],Warm:[105,100,100,110,0,25,0],Cool:[100,105,100,95,0,-25,0],"B&W":[105,120,100,0,0,0,0],Vintage:[105,90,100,75,0,15,45],Cinema:[95,125,95,85,0,-8,10]};
+const ADJ=[["br","Brightness",0,200],["ct","Contrast",0,200],["ex","Exposure",50,150],["sa","Saturation",0,200],["hu","Hue",-180,180],["wm","Warmth",-50,50],["se","Sepia",0,100]];
+const adjustUI=p=>`<div>${Object.keys(PRESETS).map(n=>`<button class="ghost" data-p="${n}">${n}</button>`).join("")}</div>${ADJ.map((a,i)=>slider(p+a[0],a[1],a[2],a[3],PRESETS.Normal[i])).join("")}`;
+const filterOf=p=>{const v=k=>+$(p+k).value;return`brightness(${v("br")*v("ex")/10000}) contrast(${v("ct")}%) saturate(${v("sa")}%) hue-rotate(${v("hu")}deg) sepia(${v("se")}%)`};
+function warmth(g,w,h,v){if(!v)return;g.save();g.globalCompositeOperation="soft-light";g.globalAlpha=Math.abs(v)/70;g.fillStyle=v>0?"#ff8a00":"#0077ff";g.fillRect(0,0,w,h);g.restore()}
+function wirePresets(box,p,redraw){box.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{PRESETS[b.dataset.p].forEach((v,i)=>$(p+ADJ[i][0]).value=v);redraw()});ADJ.forEach(a=>$(p+a[0]).oninput=redraw)}
+
+function photo(box){
+ box.innerHTML=`<div class="card">Open a photo<input type="file" id="pf" accept="image/*">or start a design<br><button data-t="1280,720">Thumbnail</button><button data-t="1080,1350">Poster</button><button data-t="1500,500">Banner</button></div>
+ <canvas id="pc"></canvas><div id="pt" hidden>
+ <div class="card"><button id="ba">Hold: before</button><button id="un">Undo</button><button id="auto">Auto enhance / colour</button></div>
+ <div class="card">${adjustUI("p")}<button id="apply">Apply adjustments</button></div>
+ <div class="card"><b>Touch tool</b><select id="tool"><option value="">None (scroll)</option><option value="crop">Crop: drag a box</option><option value="text">Place text / sticker: tap</option><option value="bg">Remove plain background: tap it</option><option value="erase">Remove small object: paint over it</option></select>
+ <input id="tx" placeholder="Text or emoji sticker 😀⭐❤️"><div class="row"><input type="color" id="tc" value="#ffffff"><input type="number" id="ts" value="8" min="2" max="40" aria-label="Text size percent"></div>
+ ${slider("tol","Background match tolerance",5,120,40)}
+ <div class="row"><select id="ratio"><option value="">Centre crop…</option><option value="1">1:1</option><option value="0.8">4:5</option><option value="0.5625">9:16</option><option value="1.7778">16:9</option></select><input type="number" id="rw" placeholder="New width px"><button id="rz">Resize</button></div>
+ <button id="fill">Fill transparent with colour</button><br>Add picture on top<input type="file" id="ov" accept="image/*"></div>
+ <div class="card"><button id="png">Export PNG</button><button id="jpg">Export JPG</button></div></div>`;
+ const c=$("pc"),g=c.getContext("2d",{willReadFrequently:true});let original,hist=[],start,snap,mask;
+ const copy=s=>{const n=document.createElement("canvas");n.width=s.width;n.height=s.height;n.getContext("2d").drawImage(s,0,0);return n};
+ const show=s=>{c.width=s.width;c.height=s.height;g.filter="none";g.clearRect(0,0,c.width,c.height);g.drawImage(s,0,0)};
+ let base;
+ const push=()=>{hist.push(copy(base));if(hist.length>8)hist.shift()};
+ const commit=()=>{base=copy(c)};
+ const preview=()=>{c.width=base.width;c.height=base.height;g.filter=filterOf("p");g.drawImage(base,0,0);g.filter="none";const a=g.getImageData(0,0,c.width,c.height);warmth(g,c.width,c.height,+$("pwm").value);const d=g.getImageData(0,0,c.width,c.height);for(let i=3;i<d.data.length;i+=4)d.data[i]=a.data[i];g.putImageData(d,0,0)};
+ const resetSliders=()=>PRESETS.Normal.forEach((v,i)=>$("p"+ADJ[i][0]).value=v);
+ /* bake pending slider changes before any other edit */
+ const bake=()=>{preview();push();commit();resetSliders()};
+ const begin=s=>{base=copy(s);original=copy(s);hist=[];show(s);resetSliders();$("pt").hidden=false};
+ const read=(f,cb)=>{if(!f)return;const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{cb(i);URL.revokeObjectURL(u)};i.onerror=()=>alert("Could not open that image");i.src=u};
+ $("pf").onchange=e=>read(e.target.files[0],i=>{const k=Math.min(1,2000/Math.max(i.width,i.height)),n=document.createElement("canvas");n.width=i.width*k|0;n.height=i.height*k|0;n.getContext("2d").drawImage(i,0,0,n.width,n.height);begin(n)});
+ box.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const [w,h]=b.dataset.t.split(",").map(Number),n=document.createElement("canvas");n.width=w;n.height=h;const q=n.getContext("2d"),gr=q.createLinearGradient(0,0,w,h);gr.addColorStop(0,rand(["#0f2027","#42275a","#1a2980","#8e0e00"]));gr.addColorStop(1,rand(["#2c5364","#734b6d","#26d0ce","#f09819"]));q.fillStyle=gr;q.fillRect(0,0,w,h);begin(n)});
+ wirePresets(box,"p",preview);
+ $("apply").onclick=bake;
+ $("un").onclick=()=>{if(hist.length){base=hist.pop();show(base);resetSliders()}};
+ $("ba").onpointerdown=()=>show(original);$("ba").onpointerup=$("ba").onpointerleave=$("ba").onpointercancel=preview;
+ $("auto").onclick=()=>{bake();const d=g.getImageData(0,0,c.width,c.height),p=d.data;
+  for(let ch=0;ch<3;ch++){const h=new Array(256).fill(0);let total=0;for(let i=ch;i<p.length;i+=4)if(p[i-ch+3]){h[p[i]]++;total++}
+   let lo=0,hi=255,s=0;while(lo<255&&(s+=h[lo])<total*.005)lo++;s=0;while(hi>0&&(s+=h[hi])<total*.005)hi--;
+   if(hi>lo)for(let i=ch;i<p.length;i+=4)p[i]=(p[i]-lo)*255/(hi-lo)}
+  g.putImageData(d,0,0);commit()};
+ const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width|0,(e.clientY-r.top)*c.height/r.height|0]};
+ const crop=(x,y,w,h)=>{const n=document.createElement("canvas");n.width=w;n.height=h;n.getContext("2d").drawImage(c,x,y,w,h,0,0,w,h);show(n);commit()};
+ $("tool").onchange=e=>c.style.touchAction=e.target.value?"none":"auto";
+ c.onpointerdown=e=>{const t=$("tool").value;if(!t)return;const [px,py]=pos(e);bake();
+  if(t==="text"){const s=c.width*(+$("ts").value||8)/100;g.font=`bold ${s}px sans-serif`;g.textAlign="center";g.textBaseline="middle";g.lineWidth=s/10;g.strokeStyle="#000";g.strokeText($("tx").value,px,py);g.fillStyle=$("tc").value;g.fillText($("tx").value,px,py);commit()}
+  else if(t==="bg"){removeBg(px,py,+$("tol").value);commit()}
+  else{c.setPointerCapture(e.pointerId);start=[px,py];snap=copy(c);mask=new Uint8Array(c.width*c.height);if(t==="erase")paint(px,py)}};
+ const paint=(px,py)=>{const r=Math.max(6,c.width*.025)|0;for(let y=Math.max(0,py-r);y<Math.min(c.height,py+r);y++)for(let X=Math.max(0,px-r);X<Math.min(c.width,px+r);X++)if((X-px)**2+(y-py)**2<r*r)mask[y*c.width+X]=1;g.fillStyle="#f0f8";g.beginPath();g.arc(px,py,r,0,7);g.fill()};
+ c.onpointermove=e=>{if(!start)return;const [px,py]=pos(e);if($("tool").value==="erase")return paint(px,py);show(snap);g.strokeStyle="#0ff";g.lineWidth=Math.max(2,c.width/200);g.strokeRect(start[0],start[1],px-start[0],py-start[1])};
+ c.onpointerup=c.onpointercancel=e=>{if(!start)return;const [px,py]=pos(e),[sx,sy]=start;start=null;const t=$("tool").value;show(snap);
+  if(t==="erase"){inpaint(mask);commit()}else{const X=Math.max(0,Math.min(px,sx)),Y=Math.max(0,Math.min(py,sy)),w=Math.min(c.width,Math.max(px,sx))-X,h=Math.min(c.height,Math.max(py,sy))-Y;if(w>10&&h>10)crop(X,Y,w,h)}};
+ function removeBg(px,py,tol){const w=c.width,h=c.height,d=g.getImageData(0,0,w,h),p=d.data,i0=(py*w+px)*4,ref=[p[i0],p[i0+1],p[i0+2]],seen=new Uint8Array(w*h),st=[py*w+px];
+  while(st.length){const i=st.pop();if(seen[i])continue;seen[i]=1;const j=i*4;if(Math.hypot(p[j]-ref[0],p[j+1]-ref[1],p[j+2]-ref[2])>tol)continue;p[j+3]=0;const X=i%w;if(X)st.push(i-1);if(X<w-1)st.push(i+1);if(i>=w)st.push(i-w);if(i<w*(h-1))st.push(i+w)}
+  g.putImageData(d,0,0)}
+ /* fill the painted area inward from its edges, then smooth */
+ function inpaint(m){const w=c.width,h=c.height,d=g.getImageData(0,0,w,h),p=d.data,todo=[];for(let i=0;i<m.length;i++)if(m[i])todo.push(i);
+  const nb=i=>[i%w?i-1:-1,i%w<w-1?i+1:-1,i-w,i+w<w*h?i+w:-1].filter(n=>n>=0);
+  const avg=(i,ok)=>{let n=0,s=[0,0,0,0];for(const k of nb(i))if(ok(k)){n++;for(let z=0;z<4;z++)s[z]+=p[k*4+z]}if(n)for(let z=0;z<4;z++)p[i*4+z]=s[z]/n;return n};
+  let left=todo;while(left.length){const done=[],next=[];for(const i of left)(avg(i,k=>!m[k])?done:next).push(i);if(!done.length)break;done.forEach(i=>m[i]=0);left=next}
+  for(let n=0;n<30;n++)for(const i of todo)avg(i,()=>true);g.putImageData(d,0,0)}
+ $("ratio").onchange=e=>{const r=+e.target.value;if(!r)return;bake();let w=c.width,h=c.height;if(w/h>r)w=h*r|0;else h=w/r|0;crop((c.width-w)/2|0,(c.height-h)/2|0,w,h);e.target.value=""};
+ $("rz").onclick=()=>{const w=+$("rw").value|0;if(w<16||w>4000)return alert("Width must be 16 to 4000");bake();const n=document.createElement("canvas");n.width=w;n.height=Math.max(1,c.height*w/c.width|0);n.getContext("2d").drawImage(c,0,0,n.width,n.height);show(n);commit()};
+ $("fill").onclick=()=>{bake();g.globalCompositeOperation="destination-over";g.fillStyle=$("tc").value;g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation="source-over";commit()};
+ $("ov").onchange=e=>read(e.target.files[0],i=>{bake();const k=Math.min(c.width*.8/i.width,c.height*.8/i.height);g.drawImage(i,(c.width-i.width*k)/2,(c.height-i.height*k)/2,i.width*k,i.height*k);commit();e.target.value=""});
+ const exp=(type,ext)=>{preview();const n=copy(c);if(ext==="jpg"){const q=n.getContext("2d");q.globalCompositeOperation="destination-over";q.fillStyle="#fff";q.fillRect(0,0,n.width,n.height)}n.toBlob(b=>b?dl(b,"jarvis-photo-"+Date.now()+"."+ext):alert("Export failed"),type,.92)};
+ $("png").onclick=()=>exp("image/png","png");$("jpg").onclick=()=>exp("image/jpeg","jpg");
+}
+
+function video(box){
+ box.innerHTML=`<div class="card">Add one or more clips<input type="file" id="vf" accept="video/*" multiple><div id="clips"></div></div>
+ <canvas id="vc" width="720" height="1280" style="max-height:55vh"></canvas>
+ <div class="card"><button id="play">▶ Preview</button><button id="halt" class="ghost">⏹ Stop</button><button id="save">⬇ Export</button><div id="vs"></div></div>
+ <div class="card"><select id="fmt"><option value="720,1280">Reels / Shorts 9:16</option><option value="1080,1920">Reels / Shorts 1080p</option><option value="1280,720">Landscape 16:9</option><option value="1080,1080">Square 1:1</option></select>
+ <select id="fit"><option value="cover">Fill frame (crop edges)</option><option value="contain">Fit whole video</option></select>
+ <select id="spd"><option value="0.25">0.25× slow motion</option><option value="0.5">0.5× slow motion</option><option value="1" selected>Normal speed</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+ <select id="trn"><option value="fade">Transition: fade through black</option><option value="slide">Transition: slide in</option><option value="">No transition</option></select>
+ <label><input type="checkbox" id="vig"> Vignette effect</label></div>
+ <div class="card">${adjustUI("v")}</div>
+ <div class="card">Title text<input id="ttl">Captions (start-end in seconds of the final video | text)<textarea id="cap" rows="4" placeholder="0-3 | Hello!&#10;3-6 | Welcome"></textarea>Import .srt<input type="file" id="srt" accept=".srt"><button id="exsrt">Export .srt</button></div>
+ <div class="card">Music<input type="file" id="mus" accept="audio/*">${slider("mv","Music volume",0,1,.5,.05)}${slider("ov2","Original volume",0,1,1,.05)}</div>`;
+ const c=$("vc"),g=c.getContext("2d"),v=document.createElement("video"),music=new Audio();v.playsInline=true;v.preload="auto";music.loop=true;
+ let clips=[],run=0,ac,out,vg,mg,urls=[],recorder;
+ const url=f=>{const u=URL.createObjectURL(f);urls.push(u);return u};
+ const halt=()=>{run++;v.pause();music.pause();if(recorder&&recorder.state!=="inactive"){recorder.onstop=null;recorder.stop()}};
+ cleanup.push(()=>{halt();urls.forEach(URL.revokeObjectURL);ac?.close()});
+ const list=()=>{$("clips").innerHTML="";clips.forEach((k,i)=>{const d=document.createElement("div");d.innerHTML=`<small>${i+1}. ${esc(k.name)} (${k.dur.toFixed(1)}s)</small><div class="row"><input type="number" step="0.1" min="0" value="${k.s}" aria-label="Trim start"><input type="number" step="0.1" value="${k.e.toFixed(1)}" aria-label="Trim end"><button class="red">✕</button></div>`;
+  const [a,b]=d.querySelectorAll("input");a.onchange=()=>{k.s=Math.max(0,Math.min(+a.value,k.e-.1));a.value=k.s};b.onchange=()=>{k.e=Math.min(k.dur,Math.max(+b.value,k.s+.1));b.value=k.e};d.querySelector("button").onclick=()=>{halt();clips.splice(i,1);list()};$("clips").appendChild(d)})};
+ const meta=f=>new Promise(res=>{const t=document.createElement("video");t.preload="metadata";const u=url(f);t.onloadedmetadata=()=>res(isFinite(t.duration)?{name:f.name,u,s:0,e:t.duration,dur:t.duration}:null);t.onerror=()=>res(null);t.src=u});
+ $("vf").onchange=async e=>{for(const f of e.target.files){const k=await meta(f);if(k)clips.push(k);else alert("Cannot read "+f.name)}list();if(clips[0]&&!run){v.src=clips[0].u;v.onloadeddata=()=>draw(0,9)}};
+ const captions=()=>$("cap").value.split("\n").map(l=>l.match(/^\s*([\d.]+)\s*-\s*([\d.]+)\s*\|\s*(.+)$/)).filter(Boolean).map(m=>[+m[1],+m[2],m[3]]);
+ function text(t,y,s){g.font=`bold ${s}px sans-serif`;g.textAlign="center";g.lineWidth=s/6;g.strokeStyle="#000";g.fillStyle="#fff";const lines=[""];t.split(" ").forEach(w=>{const n=(lines.at(-1)+" "+w).trim();if(g.measureText(n).width>c.width*.9&&lines.at(-1))lines.push(w);else lines[lines.length-1]=n});lines.forEach((l,i)=>{const Y=y+(i-lines.length+1)*s*1.2;g.strokeText(l,c.width/2,Y);g.fillText(l,c.width/2,Y)})}
+ function draw(total,into,left=9){
+  const W=c.width,H=c.height;g.filter="none";g.globalAlpha=1;g.fillStyle="#000";g.fillRect(0,0,W,H);
+  if(v.videoWidth){const k=Math[$("fit").value==="cover"?"max":"min"](W/v.videoWidth,H/v.videoHeight),w=v.videoWidth*k,h=v.videoHeight*k,edge=Math.max(0,Math.min(1,into/.5,left/.5)),t=$("trn").value;
+   if(t==="fade")g.globalAlpha=edge;g.filter=filterOf("v");g.drawImage(v,(W-w)/2+(t==="slide"?(1-Math.min(1,into/.5))*W:0),(H-h)/2,w,h);g.filter="none";g.globalAlpha=1}
+  warmth(g,W,H,+$("vwm").value);
+  if($("vig").checked){const r=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.hypot(W,H)/2);r.addColorStop(0,"#0000");r.addColorStop(1,"#000c");g.fillStyle=r;g.fillRect(0,0,W,H)}
+  if($("ttl").value)text($("ttl").value,H*.15,W/14);
+  captions().forEach(([a,b,t])=>{if(total>=a&&total<b)text(t,H*.86,Math.min(W,H)/18)});
+ }
+ function audio(){
+  if(!ac){ac=new AudioContext();out=ac.createMediaStreamDestination();vg=ac.createGain();mg=ac.createGain();ac.createMediaElementSource(v).connect(vg);ac.createMediaElementSource(music).connect(mg);[vg,mg].forEach(n=>{n.connect(ac.destination);n.connect(out)})}
+  vg.gain.value=+$("ov2").value;mg.gain.value=+$("mv").value;return ac.resume();
+ }
+ const size=()=>{[c.width,c.height]=$("fmt").value.split(",").map(Number)};
+ $("fmt").onchange=()=>{halt();size();draw(0,9)};
+ const load=u=>new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=rej;v.src=u;v.load()});
+ const seek=t=>new Promise(res=>{if(Math.abs(v.currentTime-t)<.01)return res();v.onseeked=res;v.currentTime=t});
+ async function play(record){
+  if(!clips.length)return alert("Add a video first");
   halt();const me=run,parts=[];size();v.onloadeddata=null;
   try{
    await audio();let done=0,type="";const speed=+$("spd").value;
@@ -248,4 +519,4 @@ addEventListener("storage",e=>{if(e.key===KEY){load();go("")}});
 load();go("");
 </script>
 </body>
-</html>                                                                        }
+</html>
