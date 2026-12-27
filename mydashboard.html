@@ -1,105 +1,240 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Personal Life OS</title>
-
 <style>
-body {
-  background: #101827;
-  color: white;
-  font-family: Arial;
-  padding: 20px;
-}
-.card {
-  background: #243247;
-  padding: 18px;
-  border-radius: 16px;
-  margin: 15px 0;
-}
-input, textarea {
-  padding: 12px;
-  width: 90%;
-  margin: 8px 0;
-  border-radius: 8px;
-}
-button {
-  padding: 12px;
-  background: #7184ff;
-  color: white;
-  border: 0;
-  border-radius: 9px;
-  margin: 5px;
-}
+*{box-sizing:border-box}
+body{background:#101827;color:white;font-family:Arial,sans-serif;padding:16px;margin:0}
+h1{font-size:27px}
+.card{background:#243247;padding:16px;border-radius:14px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+button{padding:12px;background:#7184ff;color:white;border:0;border-radius:9px;margin:5px;cursor:pointer}
+input,textarea{padding:12px;width:100%;margin:8px 0;border-radius:8px;border:0}
+.tile{width:100%;min-height:85px;font-size:15px}
+small{color:#d4dcff}
+.hidden{display:none}
+.entry{background:#34445d;padding:12px;border-radius:10px;margin:8px 0;overflow-wrap:anywhere}
+.back{background:#53647b}
 </style>
 </head>
-
 <body>
 
 <h1>✨ Personal Life OS</h1>
 <p>Your personal space</p>
 
-<div class="card">
-  <h2>My Tasks</h2>
-  <input id="task" placeholder="Add a task">
-  <button onclick="addTask()">Add Task</button>
-  <div id="list"></div>
+<div id="dashboard" class="grid"></div>
+
+<div id="sectionPage" class="hidden">
+  <button class="back" onclick="goHome()">← Dashboard</button>
+  <h2 id="sectionTitle"></h2>
+  <div class="card">
+    <input id="entryTitle" placeholder="Enter title">
+    <textarea id="entryDetail" rows="3" placeholder="Add details (optional)"></textarea>
+    <button onclick="addEntry()">Save</button>
+  </div>
+  <div id="entries"></div>
 </div>
 
 <div class="card">
-  <h2>📝 Daily Notes</h2>
-  <textarea id="note" rows="5" placeholder="Write your daily note..."></textarea>
-  <button onclick="saveNote()">Save Note</button>
-  <button onclick="showNote()">View Note</button>
-  <p id="noteStatus"></p>
+  <h2>💾 Backup & Restore</h2>
+  <p>Download your data or restore it later.</p>
+  <button onclick="backup()">Download Backup</button>
+  <input type="file" id="restoreFile" accept=".json,application/json">
+  <button onclick="restore()">Restore Backup</button>
+  <p id="backupStatus"></p>
 </div>
 
 <script>
-function addTask() {
-  let input = document.getElementById("task");
-  let value = input.value.trim();
+const STORAGE_KEY="personalLifeOS_v1";
 
-  if (!value) {
-    alert("Please enter a task");
-    return;
-  }
+const sections={
+ tasks:{name:"My Tasks",icon:"✅"},
+ notes:{name:"Daily Notes",icon:"📝"},
+ calendar:{name:"Calendar",icon:"📅"},
+ habits:{name:"Habit Tracker",icon:"🌱"},
+ study:{name:"Study Planner",icon:"📚"},
+ goals:{name:"Goals & Dreams",icon:"🎯"},
+ expenses:{name:"Expense Tracker",icon:"💰"},
+ routine:{name:"Daily Routine",icon:"⏰"},
+ ideas:{name:"Ideas & Projects",icon:"💡"},
+ shopping:{name:"Shopping List",icon:"🛒"},
+ records:{name:"Important Records",icon:"📁"},
+ journal:{name:"Journal & Memories",icon:"📖"}
+};
 
-  let tasks = JSON.parse(localStorage.getItem("lifeTasks") || "[]");
-  tasks.push(value);
-  localStorage.setItem("lifeTasks", JSON.stringify(tasks));
+let data={};
+let currentSection="";
 
-  input.value = "";
-  showTasks();
+function emptyData(){
+ let result={};
+ Object.keys(sections).forEach(k=>result[k]=[]);
+ return result;
 }
 
-function showTasks() {
-  let tasks = JSON.parse(localStorage.getItem("lifeTasks") || "[]");
-  let list = document.getElementById("list");
-  list.innerHTML = "";
-
-  tasks.forEach(function(task, index) {
-    let item = document.createElement("p");
-    item.textContent = "✓ " + task + " ";
-
-    let del = document.createElement("button");
-    del.textContent = "Delete";
-
-    del.onclick = function() {
-      tasks.splice(index, 1);
-      localStorage.setItem("lifeTasks", JSON.stringify(tasks));
-      showTasks();
-    };
-
-    item.appendChild(del);
-    list.appendChild(item);
-  });
+function saveData(){
+ localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
 }
 
-function saveNote() {
-  let note = document.getElementById("note").value;
-  localStorage.
-  let note = localStorage.getItem("dailyNote") || "";
-  document.getElementById("note").value = note;
-  document.getElementById("noteSta
+function loadData(){
+ let saved=localStorage.getItem(STORAGE_KEY);
+ if(saved){
+   try{
+     data=Object.assign(emptyData(),JSON.parse(saved));
+   }catch(e){
+     data=emptyData();
+   }
+ }else{
+   data=emptyData();
+   // Bring forward tasks and notes from the earlier version.
+   try{
+     let oldTasks=JSON.parse(localStorage.getItem("lifeTasks")||"[]");
+     data.tasks=oldTasks.map((title,i)=>({
+       id:"old-task-"+i,
+       title:String(title),
+       detail:"",
+       done:false
+     }));
+     let oldNote=localStorage.getItem("dailyNote")||"";
+     if(oldNote){
+       data.notes.push({
+         id:"old-note",
+         title:"Previous Daily Note",
+         detail:oldNote,
+         done:false
+       });
+     }
+   }catch(e){}
+   saveData();
+ }
+}
 
+function renderDashboard(){
+ let dash=document.getElementById("dashboard");
+ dash.innerHTML="";
+ Object.keys(sections).forEach(key=>{
+   let s=sections[key];
+   let btn=document.createElement("button");
+   btn.className="tile";
+   btn.innerHTML=s.icon+"<br>"+s.name+
+     "<br><small>"+data[key].length+" saved</small>";
+   btn.onclick=()=>openSection(key);
+   dash.appendChild(btn);
+ });
+}
+
+function openSection(key){
+ currentSection=key;
+ document.getElementById("dashboard").classList.add("hidden");
+ document.getElementById("sectionPage").classList.remove("hidden");
+ document.getElementById("sectionTitle").textContent=
+   sections[key].icon+" "+sections[key].name;
+ document.getElementById("entryTitle").value="";
+ document.getElementById("entryDetail").value="";
+ renderEntries();
+}
+
+function goHome(){
+ document.getElementById("sectionPage").classList.add("hidden");
+ document.getElementById("dashboard").classList.remove("hidden");
+ renderDashboard();
+}
+
+function addEntry(){
+ let title=document.getElementById("entryTitle").value.trim();
+ let detail=document.getElementById("entryDetail").value.trim();
+ if(!title){
+   alert("Please enter a title");
+   return;
+ }
+ data[currentSection].push({
+   id:Date.now().toString()+Math.random().toString(16).slice(2),
+   title:title,
+   detail:detail,
+   done:false
+ });
+ saveData();
+ document.getElementById("entryTitle").value="";
+ document.getElementById("entryDetail").value="";
+ renderEntries();
+}
+
+function renderEntries(){
+ let box=document.getElementById("entries");
+ box.innerHTML="";
+ data[currentSection].forEach(item=>{
+   let div=document.createElement("div");
+   div.className="entry";
+   let heading=document.createElement("strong");
+   heading.textContent=item.done?"✓ "+item.title:item.title;
+   let detail=document.createElement("p");
+   detail.textContent=item.detail||"";
+   let done=document.createElement("button");
+   done.textContent=item.done?"Undo":"Done";
+   done.onclick=()=>{
+     item.done=!item.done;
+     saveData();
+     renderEntries();
+   };
+   let del=document.createElement("button");
+   del.textContent="Delete";
+   del.onclick=()=>{
+     if(confirm("Delete this entry?")){
+       data[currentSection]=data[currentSection].filter(x=>x.id!==item.id);
+       saveData();
+       renderEntries();
+     }
+   };
+   div.appendChild(heading);
+   div.appendChild(detail);
+   div.appendChild(done);
+   div.appendChild(del);
+   box.appendChild(div);
+ });
+}
+
+function backup(){
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ let url=URL.createObjectURL(blob);
+ let a=document.createElement("a");
+ a.href=url;
+ a.download="personal-life-os-backup.json";
+ a.click();
+ URL.revokeObjectURL(url);
+ document.getElementById("backupStatus").textContent="Backup download started.";
+}
+
+function restore(){
+ let file=document.getElementById("restoreFile").files[0];
+ if(!file){
+   alert("Choose a backup file first.");
+   return;
+ }
+ let reader=new FileReader();
+ reader.onload=function(){
+   try{
+     let restored=JSON.parse(reader.result);
+     let clean=emptyData();
+     Object.keys(sections).forEach(k=>{
+       if(Array.isArray(restored[k])) clean[k]=restored[k];
+     });
+     if(!confirm("Replace current app data with this backup?"))return;
+     data=clean;
+     saveData();
+     renderDashboard();
+     document.getElementById("backupStatus").textContent="Backup restored.";
+     alert("Backup restored successfully.");
+   }catch(e){
+     alert("Invalid backup file.");
+   }
+ };
+ reader.readAsText(file);
+}
+
+loadData();
+renderDashboard();
+</script>
+</body>
+</html>
