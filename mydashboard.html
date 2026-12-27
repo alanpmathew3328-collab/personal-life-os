@@ -1,240 +1,251 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Personal Life OS</title>
+<meta name="theme-color" content="#050b18">
+<title>JARVIS · Personal Life OS</title>
 <style>
 *{box-sizing:border-box}
-body{background:#101827;color:white;font-family:Arial,sans-serif;padding:16px;margin:0}
-h1{font-size:27px}
-.card{background:#243247;padding:16px;border-radius:14px;margin:12px 0}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-button{padding:12px;background:#7184ff;color:white;border:0;border-radius:9px;margin:5px;cursor:pointer}
-input,textarea{padding:12px;width:100%;margin:8px 0;border-radius:8px;border:0}
-.tile{width:100%;min-height:85px;font-size:15px}
-small{color:#d4dcff}
-.hidden{display:none}
-.entry{background:#34445d;padding:12px;border-radius:10px;margin:8px 0;overflow-wrap:anywhere}
-.back{background:#53647b}
+body{margin:0;padding:14px 14px 80px;font-family:system-ui,Arial,sans-serif;color:#e8f4ff;background:radial-gradient(circle at 50% -10%,#123a63,#050b18 55%) fixed #050b18;max-width:900px;margin:auto}
+h1{font-size:24px;letter-spacing:3px;margin:4px 0;color:#6fe3ff;text-shadow:0 0 14px #19c8ff88}
+h2{font-size:21px}h3{font-size:15px;color:#6fe3ff;margin:18px 0 6px}
+.card,.entry{background:#0e1c33dd;border:1px solid #1e4a73;border-radius:14px;padding:12px;margin:10px 0;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}
+button,.btn{min-height:42px;padding:9px 13px;margin:3px;border:1px solid #2aa9e0;border-radius:10px;background:#12406a;color:#fff;font-size:14px;cursor:pointer;text-decoration:none;display:inline-block}
+.tile{margin:0;min-height:88px;background:#0e1c33;border-color:#1e4a73;font-size:13px}
+.tile b{display:block;font-size:26px}
+.ghost{background:transparent}.red{border-color:#d66}
+input,textarea,select{width:100%;padding:11px;margin:5px 0;border-radius:9px;border:1px solid #2a567f;background:#081426;color:#fff;font-size:15px}
+input[type=range]{padding:0}input[type=checkbox]{width:auto}
+small{color:#9cc3e0}a{color:#6fe3ff}
+canvas,video{max-width:100%;display:block;margin:8px auto;border-radius:10px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.cal button{margin:0;padding:4px 0;min-height:38px}
+.has{background:#0a8f9c}.today{border:2px solid #fff}
+.bar{height:8px;background:#081426;border-radius:5px}.bar i{display:block;height:100%;background:#29d3ff;border-radius:5px}
+.big{font-size:30px;text-align:center;margin:8px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#06101f;border-top:1px solid #1e4a73;z-index:5}
+nav button{flex:1;margin:4px}
 </style>
 </head>
 <body>
-
-<h1>✨ Personal Life OS</h1>
-<p>Your personal space</p>
-
-<div id="dashboard" class="grid"></div>
-
-<div id="sectionPage" class="hidden">
-  <button class="back" onclick="goHome()">← Dashboard</button>
-  <h2 id="sectionTitle"></h2>
-  <div class="card">
-    <input id="entryTitle" placeholder="Enter title">
-    <textarea id="entryDetail" rows="3" placeholder="Add details (optional)"></textarea>
-    <button onclick="addEntry()">Save</button>
-  </div>
-  <div id="entries"></div>
-</div>
-
-<div class="card">
-  <h2>💾 Backup & Restore</h2>
-  <p>Download your data or restore it later.</p>
-  <button onclick="backup()">Download Backup</button>
-  <input type="file" id="restoreFile" accept=".json,application/json">
-  <button onclick="restore()">Restore Backup</button>
-  <p id="backupStatus"></p>
-</div>
-
+<h1>◉ J.A.R.V.I.S</h1>
+<small>Personal Life OS</small>
+<div id="warn"></div>
+<main id="app"></main>
+<nav>
+ <button onclick="go('')">🏠 Home</button>
+ <button onclick="go('m1')">🤖 Jarvis</button>
+ <button onclick="go('studio')">🎬 Studio</button>
+ <button onclick="go('backup')">💾 Backup</button>
+</nav>
 <script>
-const STORAGE_KEY="personalLifeOS_v1";
+"use strict";
+const KEY="personalLifeOS_v1",SNAP=KEY+"_preupgrade",UNDO=KEY+"_beforerestore";
+const CORE={tasks:["✅","My Tasks"],notes:["📝","Daily Notes"],calendar:["📅","Calendar"],habits:["🌱","Habit Tracker"],study:["📚","Study Planner"],goals:["🎯","Goals & Dreams"],expenses:["💰","Expense Tracker"],routine:["⏰","Daily Routine"],ideas:["💡","Ideas & Projects"],shopping:["🛒","Shopping List"],records:["📁","Important Records"],journal:["📖","Journal & Memories"]};
+const MODS=[["🤖","JARVIS Assistant"],["🗓️","Daily Life"],["🎓","Study & Assignments"],["🧠","GK, Affairs & Quiz"],["🗣️","Language Learning"],["🎤","Communication Skills"],["✝️","Bible Companion"],["⚙️","AI & Digital Skills"],["🛡️","Cybersecurity"],["📚","Book World"],["🏃","Fitness & Wellbeing"],["🥗","Food & Nutrition"],["❤️","Health & Care"],["💳","Money Manager"],["🏠","Room & Life Organizer"],["✈️","Travel Planner"],["🧩","Brain Training"],["🌍","World Explorer"],["⚖️","Decision Assistant"],["🏆","Skill Challenge"],["📊","Progress Dashboard"],["🔎","Knowledge Hub"],["📵","Digital Wellbeing"]];
+const ALL={...CORE};MODS.forEach((m,i)=>ALL["m"+(i+1)]=m);
+  /* ---------- storage ---------- */
+let data={},locked=false,cur="",timers=[],cleanup=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const day=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const isObj=o=>o&&typeof o==="object"&&!Array.isArray(o);
+function normalise(o){
+ const r={...o};
+ Object.keys(ALL).forEach(k=>r[k]=Array.isArray(r[k])?r[k].filter(isObj):[]);
+ r._x=isObj(r._x)?r._x:{};
+ return r;
+}
+function save(){
+ if(locked){alert("Saving is paused to protect your unreadable old data. See the warning at the top.");return false}
+ try{localStorage.setItem(KEY,JSON.stringify(data));return true}
+ catch(e){alert("Could not save: browser storage is full or blocked. Download a backup now.");return false}
+}
+function load(){
+ let raw=null;
+ try{raw=localStorage.getItem(KEY)}catch(e){locked=true}
+ if(raw!==null){
+  try{const p=JSON.parse(raw);if(!isObj(p))throw 0;data=normalise(p)}
+  catch(e){locked=true;data=normalise({});
+   $("warn").innerHTML='<div class="card red">⚠️ Saved data could not be read. It has NOT been overwritten. <button onclick="dl(localStorage.getItem(KEY),\'jarvis-raw-data.txt\')">Download raw data</button></div>';return}
+  try{if(localStorage.getItem(SNAP)===null)localStorage.setItem(SNAP,raw)}catch(e){}
+ }else{
+  data=normalise({});
+  try{ /* same migration as your original app */
+   JSON.parse(localStorage.getItem("lifeTasks")||"[]").forEach((t,i)=>data.tasks.push({id:"old-task-"+i,title:String(t),detail:"",done:false}));
+   const n=localStorage.getItem("dailyNote");if(n)data.notes.push({id:"old-note",title:"Previous Daily Note",detail:n,done:false});
+  }catch(e){}
+  if(data.tasks.length||data.notes.length)save();
+ }
+}
+function add(k,o){
+ const item={id:uid(),title:"",detail:"",done:false,created:day(),...o};
+ data[k].push(item);if(!save()){data[k].pop();return null}return item;
+}
+const x=(k,def)=>data._x[k]??(data._x[k]=def);
 
-const sections={
- tasks:{name:"My Tasks",icon:"✅"},
- notes:{name:"Daily Notes",icon:"📝"},
- calendar:{name:"Calendar",icon:"📅"},
- habits:{name:"Habit Tracker",icon:"🌱"},
- study:{name:"Study Planner",icon:"📚"},
- goals:{name:"Goals & Dreams",icon:"🎯"},
- expenses:{name:"Expense Tracker",icon:"💰"},
- routine:{name:"Daily Routine",icon:"⏰"},
- ideas:{name:"Ideas & Projects",icon:"💡"},
- shopping:{name:"Shopping List",icon:"🛒"},
- records:{name:"Important Records",icon:"📁"},
- journal:{name:"Journal & Memories",icon:"📖"}
+/* ---------- navigation ---------- */
+function go(k){
+ timers.forEach(clearInterval);timers=[];cleanup.forEach(f=>f());cleanup=[];
+ if(window.speechSynthesis)speechSynthesis.cancel();
+ cur=k;scrollTo(0,0);
+ if(!k)return home();
+ if(k==="backup")return backupPage();
+ if(k==="studio")return studio();
+ const [i,n]=ALL[k];
+ $("app").innerHTML=`<button class="ghost" onclick="go('')">← Dashboard</button><h2>${i} ${esc(n)}</h2><div id="tool"></div><div id="list"></div>`;
+ (TOOLS[k]||(()=>{}))($("tool"));
+ if(!NOLIST.includes(k))listUI(k);
+}
+function home(){
+ const t=day(),pending=data.tasks.filter(a=>!a.done).length,events=data.calendar.filter(a=>a.date===t).length;
+ const tiles=keys=>keys.map(k=>`<button class="tile" onclick="go('${k}')"><b>${ALL[k][0]}</b>${esc(ALL[k][1])}${data[k].length?`<br><small>${data[k].length} saved</small>`:""}</button>`).join("");
+ $("app").innerHTML=`<div class="card">${new Date().toDateString()}<br><small>${pending} pending tasks · ${events} events today</small></div>
+ <input id="find" placeholder="🔎 Search everything"><div id="hits"></div>
+ <h3>MY ORIGINAL 12 SECTIONS</h3><div class="grid">${tiles(Object.keys(CORE))}</div>
+ <h3>23 JARVIS MODULES</h3><div class="grid">${tiles(MODS.map((m,i)=>"m"+(i+1)))}</div>
+ <h3>CREATIVE</h3><button onclick="go('studio')">🎬 Photo & Video Studio</button>`;
+ $("find").oninput=e=>search(e.target.value,$("hits"));
+}
+function search(q,box){
+ q=q.trim().toLowerCase();if(!q){box.innerHTML="";return}
+ const h=[];Object.keys(ALL).forEach(k=>data[k].forEach(a=>{if((a.title+" "+a.detail).toLowerCase().includes(q))h.push([k,a])}));
+ box.innerHTML=h.slice(0,40).map(([k,a])=>`<div class="entry" onclick="go('${k}')">${ALL[k][0]} <b>${esc(a.title)}</b><br><small>${esc(ALL[k][1])} · ${esc(a.detail)}</small></div>`).join("")||"<small>No matches</small>";
+}
+
+/* ---------- entry lists (all sections) ---------- */
+const HINT={m3:"Assignment name",m4:"Quiz question (put the answer in details)",m5:"Word = meaning",m7:"Reflection or prayer note",m9:"Lab or lesson notes",m10:"Book title",m11:"Workout",m12:"Meal",m13:"Appointment or care note",m15:"Item (put its location in details)",m16:"Trip or packing item",m22:"Note or link"};
+const DATED=["tasks","calendar","study","goals","expenses","journal","m3","m11","m13","m14","m16"];
+const NOLIST=["m1","m2","m17","m21"];
+function listUI(k){
+ const money=k==="expenses"||k==="m14";
+ $("list").innerHTML=`<div class="card">
+ <input id="eT" placeholder="${HINT[k]||"Enter title"}"><textarea id="eD" rows="2" placeholder="Details (optional)"></textarea>
+ ${DATED.includes(k)?'<input id="eDate" type="date" aria-label="Date">':""}
+ ${k==="routine"?'<input id="eTime" type="time" aria-label="Time">':""}
+ ${money?'<input id="eAmt" type="number" inputmode="decimal" placeholder="Amount ₹">':""}
+ ${k==="m14"?'<select id="eType"><option value="income">Income</option><option value="expense">Expense</option></select>':""}
+ ${k==="m10"?'<select id="eType"><option>To read</option><option>Reading</option><option>Finished</option></select>':""}
+ <button id="eSave">Save</button><button id="eCancel" class="ghost" hidden>Cancel edit</button></div><div id="entries"></div>`;
+ let editing=null;
+ const F={title:"eT",detail:"eD",date:"eDate",time:"eTime",amt:"eAmt",type:"eType"};
+ const reset=()=>go(k);
+ $("eCancel").onclick=reset;
+ $("eSave").onclick=()=>{
+  const o={};for(const f in F)if($(F[f]))o[f]=$(F[f]).value.trim();
+  if(!o.title)return alert("Please enter a title");
+  if(editing){Object.assign(editing,o);if(save())reset()}else if(add(k,o))reset();
+ };
+ const box=$("entries");
+ const items=[...data[k]];if(k==="routine")items.sort((a,b)=>(a.time||"99").localeCompare(b.time||"99"));
+ items.forEach(a=>{
+  const d=document.createElement("div");d.className="entry";
+  const meta=[a.date,a.time,a.amt?"₹"+a.amt:"",a.type].filter(Boolean).join(" · ");
+  d.innerHTML=`<strong>${a.done?"✓ ":""}${esc(a.title)}</strong><br><small>${esc(meta)}</small><div style="white-space:pre-wrap">${esc(a.detail)}</div>`;
+  const b=(t,f,c)=>{const e=document.createElement("button");e.textContent=t;e.className=c||"ghost";e.onclick=f;d.appendChild(e)};
+  b(a.done?"Undo":"Done",()=>{a.done=!a.done;save();go(k)});
+  if(k==="habits"){
+   const days=Array.isArray(a.days)?a.days:[],t=day();
+   b((days.includes(t)?"✔ Today":"Check in")+" 🔥"+streak(days),()=>{a.days=days.includes(t)?days.filter(v=>v!==t):[...days,t];save();go(k)},"x");
+  }
+  if(/^https?:\/\/\S+$/.test(a.detail||"")){const l=document.createElement("a");l.className="btn ghost";l.href=a.detail;l.target="_blank";l.rel="noopener";l.textContent="Open";d.appendChild(l)}
+  b("Edit",()=>{editing=a;for(const f in F)if($(F[f])&&a[f]!==undefined)$(F[f]).value=a[f];$("eCancel").hidden=false;$("eT").scrollIntoView()});
+  b("Delete",()=>{if(confirm("Delete this entry?")){data[k]=data[k].filter(v=>v!==a);save();go(k)}},"red");
+  box.appendChild(d);
+ });
+}
+function streak(days){
+ const d=new Date();let n=0;if(!days.includes(day(d)))d.setDate(d.getDate()-1);
+ while(days.includes(day(d))){n++;d.setDate(d.getDate()-1)}return n;
+}
+
+/* ---------- shared helpers ---------- */
+const rand=a=>a[Math.random()*a.length|0];
+const link=(t,u)=>`<a class="btn ghost" target="_blank" rel="noopener" href="${u}">${t} ↗</a>`;
+function say(t,lang){if(!window.speechSynthesis)return alert("Speech is not supported here");speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(lang)u.lang=lang;speechSynthesis.speak(u)}
+function timer(box,mins,label){
+ box.insertAdjacentHTML("beforeend",`<div class="card">${label}<div class="big"></div><input type="number" value="${mins}" min="1" aria-label="Minutes"><button>Start</button><button class="ghost">Stop</button></div>`);
+ const c=box.lastElementChild,[s,p]=c.querySelectorAll("button"),out=c.querySelector(".big");let id;
+ s.onclick=()=>{clearInterval(id);const end=Date.now()+(+c.querySelector("input").value||mins)*60000;
+  const tick=()=>{const r=Math.max(0,Math.round((end-Date.now())/1000));out.textContent=(r/60|0)+":"+String(r%60).padStart(2,"0");if(!r){clearInterval(id);navigator.vibrate?.(600);say("Time is up")}};
+  tick();timers.push(id=setInterval(tick,500))};
+ p.onclick=()=>clearInterval(id);
+}
+function checks(box,key,list){
+ const v=x("checks",{}),c=document.createElement("div");c.className="card";
+ list.forEach(t=>{const id=key+":"+t,l=document.createElement("label");l.style.display="block";l.style.padding="7px";
+  l.innerHTML=`<input type="checkbox" ${v[id]?"checked":""}> ${esc(t)}`;l.firstChild.onchange=e=>{v[id]=e.target.checked;save()};c.appendChild(l)});
+ box.appendChild(c);
+}
+const card=(box,html)=>{box.insertAdjacentHTML("beforeend",`<div class="card">${html}</div>`);return box.lastElementChild};
+
+/* ---------- assistant ---------- */
+function command(q){
+ let m;const s=q.trim(),l=s.toLowerCase();
+ if(m=s.match(/^add (task|note|idea|shopping|goal|journal) (.+)/i)){const k={task:"tasks",note:"notes",idea:"ideas",shopping:"shopping",goal:"goals",journal:"journal"}[m[1].toLowerCase()];return add(k,{title:m[2]})?"Saved to "+ALL[k][1]:"Not saved"}
+ if(m=s.match(/^spent (\d+(?:\.\d+)?) (?:on )?(.+)/i))return add("expenses",{title:m[2],amt:m[1],date:day()})?`Recorded ₹${m[1]} for ${m[2]}`:"Not saved";
+ if(m=l.match(/^open (.+)/)){const k=Object.keys(ALL).find(k=>ALL[k][1].toLowerCase().includes(m[1]));if(k){setTimeout(()=>go(k),300);return"Opening "+ALL[k][1]}return"Section not found"}
+ if(/pending|my tasks|today/.test(l)){const t=data.tasks.filter(a=>!a.done).map(a=>a.title),e=data.calendar.filter(a=>a.date===day()).map(a=>a.title);return`Pending tasks: ${t.join(", ")||"none"}. Today's events: ${e.join(", ")||"none"}.`}
+ if(/time|date/.test(l))return new Date().toLocaleString();
+ if(m=l.match(/^(?:search|find) (.+)/)){const h=[];Object.keys(ALL).forEach(k=>data[k].forEach(a=>{if((a.title+" "+a.detail).toLowerCase().includes(m[1]))h.push(a.title+" ("+ALL[k][1]+")")}));return h.join("; ")||"Nothing found"}
+ return"I understand: add task …, spent 50 on …, pending, search …, open …, time. I am a built-in command helper, not a real AI.";
+}
+   Object.keys(ALL).filter(k=>data[k].length).forEach(k=>{const n=data[k].length,d=data[k].filter(a=>a.done).length;card(b,`${ALL[k][0]} ${ALL[k][1]} <small>${d}/${n} done</small><div class="bar"><i style="width:${d/n*100}%"></i></div>`)});
+ const best=x("best",{});card(b,`🔥 Challenge streak: ${streak(x("challenge",[]))}<br>🌱 Best habit streak: ${Math.max(0,...data.habits.map(a=>streak(a.days||[])))}<br>🧩 Maths ${best.math||0} · Memory ${best.mem||0} · Reaction ${best.react||"—"} ms`);
+},
+m22(b){const c=card(b,`<input placeholder="Search all your sections"><div></div>`);c.firstChild.oninput=e=>search(e.target.value,c.lastChild)},
+m23(b){
+ card(b,`<small>A web page can't read your phone's screen time or block apps. Use Android's Digital Wellbeing settings for that. You can log it below.</small>`);
+ timer(b,20,"Phone-free focus");
+ const c=card(b,`<b>Breathing</b><p class="big">4 · 4 · 6</p><button>Start / stop</button>`),p=c.querySelector("p");let id,n=0;
+ c.querySelector("button").onclick=()=>{if(id){clearInterval(id);id=0;p.textContent="4 · 4 · 6";return}n=0;const f=()=>{const s=n++%14;p.textContent=s<4?"Breathe in":s<8?"Hold":"Breathe out"};f();timers.push(id=setInterval(f,1000))};
+}
 };
 
-let data={};
-let currentSection="";
-
-function emptyData(){
- let result={};
- Object.keys(sections).forEach(k=>result[k]=[]);
- return result;
-}
-
-function saveData(){
- localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
-}
-
-function loadData(){
- let saved=localStorage.getItem(STORAGE_KEY);
- if(saved){
-   try{
-     data=Object.assign(emptyData(),JSON.parse(saved));
-   }catch(e){
-     data=emptyData();
+/* ---------- backup ---------- */
+function dl(content,name,type){
+ const a=document.createElement("a"),u=URL.createObjectURL(content instanceof Blob?content:new Blob([content],{type:type||"application/json"}));
+ a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
+       if(!clips.length)return alert("Add a video first");
+  halt();const me=run,parts=[];size();v.onloadeddata=null;
+  try{
+   await audio();let done=0,type="";const speed=+$("spd").value;
+   if(music.src){music.currentTime=0}
+   for(let i=0;i<clips.length;i++){
+    const k=clips[i];await load(k.u);await seek(k.s);if(me!==run)return;
+    v.playbackRate=speed;await v.play();if(music.src)await music.play();
+    if(record){
+     if(!recorder||recorder.me!==me){
+      type=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/webm;codecs=vp9,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));
+      const s=c.captureStream(30);out.stream.getAudioTracks().forEach(t=>s.addTrack(t));
+      recorder=new MediaRecorder(s,{mimeType:type,videoBitsPerSecond:6e6});recorder.me=me;recorder.ondataavailable=e=>parts.push(e.data);recorder.start(1000)}
+     else recorder.resume();
+    }
+    await new Promise(res=>{const frame=()=>{if(me!==run)return res();const into=(v.currentTime-k.s)/speed,left=(k.e-v.currentTime)/speed;draw(done+into,into,left);$("vs").textContent=(record?"Exporting ":"Playing ")+(done+into).toFixed(1)+"s";if(v.currentTime>=k.e||v.ended)return res();requestAnimationFrame(frame)};frame()});
+    if(me!==run)return;v.pause();music.pause();done+=(k.e-k.s)/speed;if(record)recorder.pause();
    }
- }else{
-   data=emptyData();
-   // Bring forward tasks and notes from the earlier version.
-   try{
-     let oldTasks=JSON.parse(localStorage.getItem("lifeTasks")||"[]");
-     data.tasks=oldTasks.map((title,i)=>({
-       id:"old-task-"+i,
-       title:String(title),
-       detail:"",
-       done:false
-     }));
-     let oldNote=localStorage.getItem("dailyNote")||"";
-     if(oldNote){
-       data.notes.push({
-         id:"old-note",
-         title:"Previous Daily Note",
-         detail:oldNote,
-         done:false
-       });
-     }
-   }catch(e){}
-   saveData();
+   if(record){recorder.onstop=()=>{const ext=type.includes("mp4")?"mp4":"webm";dl(new Blob(parts,{type}),"jarvis-video-"+Date.now()+"."+ext);$("vs").textContent="Saved as "+ext.toUpperCase()};recorder.stop()}else $("vs").textContent="Preview finished";
+  }catch(e){console.error(e);halt();alert("Video processing failed on this device. Try a shorter clip or 720p.")}
  }
+ $("play").onclick=()=>play(false);
+ $("save").onclick=()=>{if(!window.MediaRecorder||!c.captureStream)return alert("Export is not supported in this browser");alert("Export runs in real time. Keep this screen open and unlocked.");play(true)};
+ $("halt").onclick=halt;
+ wirePresets(box,"v",()=>{if(v.paused)draw(0,9)});
+ $("mus").onchange=e=>{const f=e.target.files[0];if(f)music.src=url(f);else music.removeAttribute("src")};
+ $("mv").oninput=$("ov2").oninput=()=>{if(ac){vg.gain.value=+$("ov2").value;mg.gain.value=+$("mv").value}};
+ const stamp=s=>new Date(s*1000).toISOString().slice(11,23).replace(".",",");
+ $("exsrt").onclick=()=>dl(captions().map(([a,b,t],i)=>`${i+1}\n${stamp(a)} --> ${stamp(b)}\n${t}\n`).join("\n"),"captions.srt","text/plain");
+ $("srt").onchange=async e=>{const f=e.target.files[0];if(!f)return;const sec=s=>s.replace(",",".").split(":").reduce((a,n)=>a*60+ +n,0);
+  $("cap").value=(await f.text()).replace(/\r/g,"").split("\n\n").map(b=>{const l=b.split("\n"),i=l.findIndex(s=>s.includes("-->"));if(i<0)return"";const [a,z]=l[i].split("-->").map(s=>sec(s.trim()));return`${a}-${z} | ${l.slice(i+1).join(" ")}`}).filter(Boolean).join("\n")};
+ const vis=()=>{if(document.hidden&&recorder&&recorder.state!=="inactive"){halt();$("vs").textContent="Export cancelled because the screen was left. Try again."}};
+ document.addEventListener("visibilitychange",vis);cleanup.push(()=>document.removeEventListener("visibilitychange",vis));
 }
 
-function renderDashboard(){
- let dash=document.getElementById("dashboard");
- dash.innerHTML="";
- Object.keys(sections).forEach(key=>{
-   let s=sections[key];
-   let btn=document.createElement("button");
-   btn.className="tile";
-   btn.innerHTML=s.icon+"<br>"+s.name+
-     "<br><small>"+data[key].length+" saved</small>";
-   btn.onclick=()=>openSection(key);
-   dash.appendChild(btn);
- });
-}
-
-function openSection(key){
- currentSection=key;
- document.getElementById("dashboard").classList.add("hidden");
- document.getElementById("sectionPage").classList.remove("hidden");
- document.getElementById("sectionTitle").textContent=
-   sections[key].icon+" "+sections[key].name;
- document.getElementById("entryTitle").value="";
- document.getElementById("entryDetail").value="";
- renderEntries();
-}
-
-function goHome(){
- document.getElementById("sectionPage").classList.add("hidden");
- document.getElementById("dashboard").classList.remove("hidden");
- renderDashboard();
-}
-
-function addEntry(){
- let title=document.getElementById("entryTitle").value.trim();
- let detail=document.getElementById("entryDetail").value.trim();
- if(!title){
-   alert("Please enter a title");
-   return;
- }
- data[currentSection].push({
-   id:Date.now().toString()+Math.random().toString(16).slice(2),
-   title:title,
-   detail:detail,
-   done:false
- });
- saveData();
- document.getElementById("entryTitle").value="";
- document.getElementById("entryDetail").value="";
- renderEntries();
-}
-
-function renderEntries(){
- let box=document.getElementById("entries");
- box.innerHTML="";
- data[currentSection].forEach(item=>{
-   let div=document.createElement("div");
-   div.className="entry";
-   let heading=document.createElement("strong");
-   heading.textContent=item.done?"✓ "+item.title:item.title;
-   let detail=document.createElement("p");
-   detail.textContent=item.detail||"";
-   let done=document.createElement("button");
-   done.textContent=item.done?"Undo":"Done";
-   done.onclick=()=>{
-     item.done=!item.done;
-     saveData();
-     renderEntries();
-   };
-   let del=document.createElement("button");
-   del.textContent="Delete";
-   del.onclick=()=>{
-     if(confirm("Delete this entry?")){
-       data[currentSection]=data[currentSection].filter(x=>x.id!==item.id);
-       saveData();
-       renderEntries();
-     }
-   };
-   div.appendChild(heading);
-   div.appendChild(detail);
-   div.appendChild(done);
-   div.appendChild(del);
-   box.appendChild(div);
- });
-}
-
-function backup(){
- let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
- let url=URL.createObjectURL(blob);
- let a=document.createElement("a");
- a.href=url;
- a.download="personal-life-os-backup.json";
- a.click();
- URL.revokeObjectURL(url);
- document.getElementById("backupStatus").textContent="Backup download started.";
-}
-
-function restore(){
- let file=document.getElementById("restoreFile").files[0];
- if(!file){
-   alert("Choose a backup file first.");
-   return;
- }
- let reader=new FileReader();
- reader.onload=function(){
-   try{
-     let restored=JSON.parse(reader.result);
-     let clean=emptyData();
-     Object.keys(sections).forEach(k=>{
-       if(Array.isArray(restored[k])) clean[k]=restored[k];
-     });
-     if(!confirm("Replace current app data with this backup?"))return;
-     data=clean;
-     saveData();
-     renderDashboard();
-     document.getElementById("backupStatus").textContent="Backup restored.";
-     alert("Backup restored successfully.");
-   }catch(e){
-     alert("Invalid backup file.");
-   }
- };
- reader.readAsText(file);
-}
-
-loadData();
-renderDashboard();
+addEventListener("storage",e=>{if(e.key===KEY){load();go("")}});
+load();go("");
 </script>
 </body>
-</html>
+</html>                                                                        }
