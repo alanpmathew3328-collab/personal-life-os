@@ -1,0 +1,46 @@
+{
+  "tasks": [
+    {
+      "id": "old-task-0",
+      "title": "Today Tasks",
+      "detail": "",
+      "done": false
+    },
+    {
+      "id": "old-task-1",
+      "title": "Completed tasks",
+      "detail": "",
+      "done": false
+    },
+    {
+      "id": "old-task-2",
+      "title": "Daily notes",
+      "detail": "",
+      "done": false
+    },
+    {
+      "id": "old-task-3",
+      "title": "Reed book",
+      "detail": "",
+      "done": false
+    }
+  ],
+  "notes": [
+    {
+      "id": "old-note",
+      "title": "Previous Daily Note",
+      "detail": "Njan midukkan ahnu",
+      "done": false
+    }
+  ],
+  "calendar": [],
+  "habits": [],
+  "study": [],
+  "goals": [],
+  "expenses": [],
+  "routine": [],
+  "ideas": [],
+  "shopping": [],
+  "records": [],
+  "journal": []
+}
