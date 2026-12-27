@@ -2,98 +2,117 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Personal Life OS</title>
+
 <style>
-body{background:#101827;color:white;font-family:Arial;padding:20px}
-.card{background:#243247;padding:18px;border-radius:16px;margin:15px 0}
-input{padding:12px;width:90%;margin:8px 0}
-button{padding:12px;background:#7184ff;color:white;border:0;border-radius:9px}
+body {
+  background: #101827;
+  color: white;
+  font-family: Arial;
+  padding: 20px;
+}
+.card {
+  background: #243247;
+  padding: 18px;
+  border-radius: 16px;
+  margin: 15px 0;
+}
+input, textarea {
+  padding: 12px;
+  width: 90%;
+  margin: 8px 0;
+  border-radius: 8px;
+}
+button {
+  padding: 12px;
+  background: #7184ff;
+  color: white;
+  border: 0;
+  border-radius: 9px;
+  margin: 5px;
+}
 </style>
 </head>
+
 <body>
+
 <h1>✨ Personal Life OS</h1>
 <p>Your personal space</p>
-<div class="card">
-<h2>My Tasks</h2>
-<input id="task" placeholder="Add a task">
-<button onclick="addTask()">Add</button>
-<div id="list"></div>
-</div>
-  <button onclick="saveNote()">📝 Daily Notes</button>
-<button onclick="showNote()">📖 View Note</button>
 
+<div class="card">
+  <h2>My Tasks</h2>
+  <input id="task" placeholder="Add a task">
+  <button onclick="addTask()">Add Task</button>
+  <div id="list"></div>
+</div>
+
+<div class="card">
+  <h2>📝 Daily Notes</h2>
+  <textarea id="note" rows="5" placeholder="Write your daily note..."></textarea>
+  <button onclick="saveNote()">Save Note</button>
+  <button onclick="showNote()">View Note</button>
+  <p id="noteStatus"></p>
+</div>
 
 <script>
-  </body>
-</html>
-function addTask(){
-let input=document.getElementById('task');
-let value=input.value.trim();
-if(!value)return;
+function addTask() {
+  let input = document.getElementById("task");
+  let value = input.value.trim();
 
-let tasks=JSON.parse(localStorage.getItem('lifeTasks')||'[]');
-tasks.push(value);
-localStorage.setItem('lifeTasks',JSON.stringify(tasks));
-input.value='';
-showTasks();
-}
-
-function showTasks(){
-let tasks=JSON.parse(localStorage.getItem('lifeTasks')||'[]');
-let list=document.getElementById('list');
-list.innerHTML='';
-
-tasks.forEach((task,index)=>{
-let item=document.createElement('p');
-item.textContent='✓ '+task;
-let del=document.createElement('button');
-del.textContent='Delete';
-del.onclick=function(){
-tasks.splice(index,1);
-localStorage.setItem('lifeTasks',JSON.stringify(tasks));
-showTasks();
-};
-item.appendChild(del);
-list.appendChild(item);
-});
-}
-
-showTasks();
-  function saveNote() {
-  const note = prompt("Write your daily note:");
-  if (note) {
-    localStorage.setItem("dailyNote", note);
-    alert("Note saved!");
+  if (!value) {
+    alert("Please enter a task");
+    return;
   }
+
+  let tasks = JSON.parse(localStorage.getItem("lifeTasks") || "[]");
+  tasks.push(value);
+  localStorage.setItem("lifeTasks", JSON.stringify(tasks));
+
+  input.value = "";
+  showTasks();
 }
 
-function showNote() {
-  alert(locafunction saveNote() {
-  const note = prompt("Write your daily note:");
-  if (note) {
-    localStorage.setItem("dailyNote", note);
-    alert("Note saved!");
-  }
+function showTasks() {
+  let tasks = JSON.parse(localStorage.getItem("lifeTasks") || "[]");
+  let list = document.getElementById("list");
+  list.innerHTML = "";
+
+  tasks.forEach(function(task, index) {
+    let item = document.createElement("p");
+    item.textContent = "✓ " + task + " ";
+
+    let del = document.createElement("button");
+    del.textContent = "Delete";
+
+    del.onclick = function() {
+      tasks.splice(index, 1);
+      localStorage.setItem("lifeTasks", JSON.stringify(tasks));
+      showTasks();
+    };
+
+    item.appendChild(del);
+    list.appendChild(item);
+  });
+}
+
+function saveNote() {
+  let note = document.getElementById("note").value;
+  localStorage.setItem("dailyNote", note);
+  document.getElementById("noteStatus").textContent = "Note saved!";
 }
 
 function showNote() {
-  alert(locaitem.appendChild(del);
-list.appendChild(item);
-});
+  let note = localStorage.getItem("dailyNote") || "";
+  document.getElementById("note").value = note;
+  document.getElementById("noteStatus").textContent =
+    note ? "Your saved note is shown." : "No notes saved yet.";
 }
 
 showTasks();
-  function saveNote() {
-  const note = prompt("Write your daily note:");
-  if (note) {
-    localStorage.setItem("dailyNote", note);
-    alert("Note saved!");
-  }
-  }
-  function showNote() {
-  alert(localStorage.getItem("dailyNote") || "No notes yet");
-  }
+showNote();
 </script>
+
 </body>
 </html>
+
