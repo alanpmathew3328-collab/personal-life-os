@@ -195,7 +195,14 @@ function command(q){
  return"I understand: add task …, spent 50 on …, pending, search …, open …, time. I am a built-in command helper, not a real AI.";
 }
 
-const VERSES=[["Psalm 23:1","The LORD is my shepherd; I shall not want."],["Philippians 4:13","I can do all things through Christ which strengtheneth me."],["Proverbs 3:5","Trust in the LORD with all thine heart; and lean not unto thine own understanding."],["Psalm 119:105","Thy word is a lamp unto my feet, and a light unto my path."],["Matthew 11:28","Come unto me, all ye that labour and are heavy laden, and I will give you rest."],["Psalm 46:1","God is our refuge and strength, a very present help in trouble."],["1 Peter 5:7","Casting all your care upon him; for he careth for you."],["Psalm 118:24","This is the day which the LORD hath made; we will rejoice and be glad in it."]];
+const LESSONS=[
+["Psalms 23","സങ്കീർത്തനം 23","ദൈവം നമ്മുടെ ഇടയൻ","ഒരു ഇടയൻ ആടുകളെ നോക്കുന്നതുപോലെ ദൈവം നമ്മെ കരുതുകയും വഴി നടത്തുകയും ചെയ്യുന്നു. പ്രയാസമുള്ള വഴികളിലും നാം തനിച്ചല്ല.","ഇന്ന് നിങ്ങളെ വിഷമിപ്പിക്കുന്ന ഒരു കാര്യം ദൈവത്തോട് പറയുക.","കർത്താവേ, ഇന്ന് എന്നെ വഴി നടത്തേണമേ. ആമേൻ."],
+["Philippians 4","ഫിലിപ്പിയർ 4","ക്രിസ്തുവിൽ ശക്തി","സമൃദ്ധിയിലും കുറവിലും തൃപ്തിയോടെ ജീവിക്കാൻ ക്രിസ്തു ശക്തി നൽകുന്നു എന്ന് പൗലോസ് പഠിപ്പിക്കുന്നു.","ഇന്ന് ലഭിച്ച മൂന്ന് നന്മകൾ എഴുതുക.","കർത്താവേ, എല്ലാ സാഹചര്യത്തിലും എനിക്ക് ശക്തി തരേണമേ. ആമേൻ."],
+["Proverbs 3","സദൃശവാക്യങ്ങൾ 3","ദൈവത്തിൽ ആശ്രയിക്കുക","സ്വന്തം ബുദ്ധിയിൽ മാത്രം ഊന്നാതെ പൂർണ്ണഹൃദയത്തോടെ ദൈവത്തിൽ ആശ്രയിക്കാൻ ഈ അധ്യായം ഓർമ്മിപ്പിക്കുന്നു.","ഒരു തീരുമാനം എടുക്കുന്നതിന് മുമ്പ് അല്പസമയം പ്രാർത്ഥിക്കുക.","കർത്താവേ, ശരിയായ വഴി തിരഞ്ഞെടുക്കാൻ എന്നെ സഹായിക്കേണമേ. ആമേൻ."],
+["Psalms 119:105-112","സങ്കീർത്തനം 119:105-112","വചനം എന്ന വെളിച്ചം","ഇരുട്ടിൽ വിളക്ക് വഴി കാണിക്കുന്നതുപോലെ ദൈവവചനം ജീവിതത്തിൽ വഴി കാണിക്കുന്നു.","ഇന്ന് ഒരു വാക്യം പലതവണ വായിച്ച് ഓർത്തുവയ്ക്കുക.","കർത്താവേ, അങ്ങയുടെ വചനം അനുസരിച്ച് നടക്കാൻ സഹായിക്കേണമേ. ആമേൻ."],
+["Matthew 11:25-30","മത്തായി 11:25-30","യേശുവിൽ വിശ്രമം","ഭാരം ചുമന്ന് ക്ഷീണിച്ചവരെ യേശു തന്റെ അടുക്കലേക്ക് വിളിക്കുകയും ആശ്വാസം വാഗ്ദാനം ചെയ്യുകയും ചെയ്യുന്നു.","അഞ്ച് മിനിറ്റ് ശാന്തമായി ഇരിക്കുക.","യേശുവേ, എന്റെ ഭാരങ്ങൾ അങ്ങയെ ഏൽപ്പിക്കുന്നു. ആമേൻ."],
+["Luke 10:25-37","ലൂക്കോസ് 10:25-37","നല്ല ശമര്യക്കാരൻ","വഴിയിൽ മുറിവേറ്റു കിടന്ന മനുഷ്യനെ ഒരു ശമര്യക്കാരൻ സഹായിച്ചു. ആവശ്യത്തിലിരിക്കുന്ന ആരോടും കരുണ കാണിക്കാൻ യേശു പഠിപ്പിക്കുന്നു.","ഇന്ന് ഒരാളെ ചെറിയ രീതിയിൽ സഹായിക്കുക.","കർത്താവേ, കരുണയുള്ള ഹൃദയം എനിക്ക് തരേണമേ. ആമേൻ."],
+["Luke 15:11-32","ലൂക്കോസ് 15:11-32","മുടിയനായ പുത്രൻ","വീടുവിട്ടുപോയ മകൻ തിരിച്ചുവന്നപ്പോൾ പിതാവ് സന്തോഷത്തോടെ സ്വീകരിച്ചു. ദൈവം ക്ഷമിക്കാൻ മനസ്സുള്ളവനാണ്.","ആരോടെങ്കിലും ക്ഷമിക്കാനോ ക്ഷമ ചോദിക്കാനോ ഉണ്ടോ എന്ന് ചിന്തിക്കുക.","പിതാവേ, എന്നോട് ക്ഷമിക്കുകയും ക്ഷമിക്കാൻ പഠിപ്പിക്കുകയും ചെയ്യേണമേ. ആമേൻ."]];
 const QUIZ=[["Capital of Australia?","Canberra","Sydney","Melbourne"],["Which planet is called the Red Planet?","Mars","Venus","Jupiter"],["Chemical symbol of gold?","Au","Ag","Go"],["Who wrote India's national anthem?","Rabindranath Tagore","Bankim Chandra Chatterjee","Sarojini Naidu"],["Largest ocean?","Pacific","Atlantic","Indian"],["The Indian Constitution came into force in?","1950","1947","1952"],["HTTPS mainly provides?","Encrypted connection","Faster Wi-Fi","Free storage"],["How many bones in an adult human body?","206","186","226"]];
 const dayNum=()=>Math.floor((Date.now()+19800000)/864e5);
 
@@ -259,8 +266,9 @@ m6(b){
  timer(b,1,"Speaking timer");
 },
 m7(b){
- const v=VERSES[dayNum()%VERSES.length],c=card(b,`<b>Today's verse · ${v[0]} (KJV)</b><p>${v[1]}</p><button>🔊 Listen</button><br>${link("Read the chapter","https://www.biblegateway.com/passage/?search="+encodeURIComponent(v[0].split(":")[0])+"&version=KJV")}`);
- c.querySelector("button").onclick=()=>say(v[1]);
+ const [ref,name,title,lesson,task,prayer]=LESSONS[dayNum()%LESSONS.length];
+ const c=card(b,`<small>ഇന്നത്തെ ബൈബിൾ പാഠം · ${name}</small><h3>${title}</h3><p>${lesson}</p><p><b>ഇന്ന് ചെയ്യാൻ:</b> ${task}</p><p><b>പ്രാർത്ഥന:</b> ${prayer}</p><button>🔊 കേൾക്കുക</button><br>${link("വേദഭാഗം വായിക്കുക","https://www.biblegateway.com/passage/?search="+encodeURIComponent(ref)+"&version=ERV-ML")}`);
+ c.querySelector("button").onclick=()=>say([title,lesson,task,prayer].join(". "),"ml-IN");
 },
 m8(b){
  checks(b,"ai",["Write a clear AI prompt","Fact-check an AI answer","Use a spreadsheet formula","Organise files and cloud backup","Make a simple web page","Learn Git and GitHub basics"]);
