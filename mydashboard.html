@@ -98,21 +98,8 @@ function showTasks() {
 
 function saveNote() {
   let note = document.getElementById("note").value;
-  localStorage.setItem("dailyNote", note);
-  document.getElementById("noteStatus").textContent = "Note saved!";
-}
-
-function showNote() {
+  localStorage.
   let note = localStorage.getItem("dailyNote") || "";
   document.getElementById("note").value = note;
-  document.getElementById("noteStatus").textContent =
-    note ? "Your saved note is shown." : "No notes saved yet.";
-}
-
-showTasks();
-showNote();
-</script>
-
-</body>
-</html>
+  document.getElementById("noteSta
 
