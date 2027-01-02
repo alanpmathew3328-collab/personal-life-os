@@ -6,14 +6,15 @@
 <meta name="theme-color" content="#050b18">
 <title>JARVIS · Personal Life OS</title>
 <style>
+:root{--bg:#0b1224;--card:#17233f;--ac:#5fe0ff}
 *{box-sizing:border-box}
-body{margin:0;padding:14px 14px 80px;font-family:system-ui,Arial,sans-serif;color:#e8f4ff;background:radial-gradient(circle at 50% -10%,#123a63,#050b18 55%) fixed #050b18;max-width:900px;margin:auto}
-h1{font-size:24px;letter-spacing:3px;margin:4px 0;color:#6fe3ff;text-shadow:0 0 14px #19c8ff88}
-h2{font-size:21px}h3{font-size:15px;color:#6fe3ff;margin:18px 0 6px}
-.card,.entry{background:#0e1c33dd;border:1px solid #1e4a73;border-radius:14px;padding:12px;margin:10px 0;overflow-wrap:anywhere}
+body{margin:0;padding:14px 14px 80px;font-family:system-ui,Arial,sans-serif;color:#e8f4ff;background:var(--bg);max-width:900px;margin:auto}
+h1{font-size:24px;letter-spacing:3px;margin:4px 0;color:var(--ac)}
+h2{font-size:21px}h3{font-size:15px;color:var(--ac);margin:18px 0 6px}
+.card,.entry{background:var(--card);border:1px solid #1e4a73;border-radius:14px;padding:12px;margin:10px 0;overflow-wrap:anywhere}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}
 button,.btn{min-height:42px;padding:9px 13px;margin:3px;border:1px solid #2aa9e0;border-radius:10px;background:#12406a;color:#fff;font-size:14px;cursor:pointer;text-decoration:none;display:inline-block}
-.tile{margin:0;min-height:88px;background:#0e1c33;border-color:#1e4a73;font-size:13px}
+.tile{margin:0;min-height:88px;background:var(--card);border-color:#1e4a73;font-size:13px}
 .tile b{display:block;font-size:26px}
 .ghost{background:transparent}.red{border-color:#d66}
 input,textarea,select{width:100%;padding:11px;margin:5px 0;border-radius:9px;border:1px solid #2a567f;background:#081426;color:#fff;font-size:15px}
@@ -27,11 +28,12 @@ canvas,video{max-width:100%;display:block;margin:8px auto;border-radius:10px}
 .big{font-size:30px;text-align:center;margin:8px}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#06101f;border-top:1px solid #1e4a73;z-index:5}
 nav button{flex:1;margin:4px}
+.body{width:100%;max-width:340px;display:block;margin:auto}.body [data-m]{fill:#1b5c8c;stroke:#6fe3ff;cursor:pointer}.body [data-m].on{fill:#ff8a3d}.body .hd{fill:#31506f}.body text{fill:#9cc3e0;font-size:10px;text-anchor:middle}
 </style>
 </head>
 <body>
 <h1>◉ J.A.R.V.I.S</h1>
-<small>Personal Life OS</small>
+<small>Personal Life OS · v7</small> <button id="lang" class="ghost" style="float:right" onclick="setUI()">മലയാളം</button>
 <div id="warn"></div>
 <main id="app"></main>
 <nav>
@@ -44,7 +46,7 @@ nav button{flex:1;margin:4px}
 "use strict";
 const KEY="personalLifeOS_v1",SNAP=KEY+"_preupgrade",UNDO=KEY+"_beforerestore";
 const CORE={tasks:["✅","My Tasks"],notes:["📝","Daily Notes"],calendar:["📅","Calendar"],habits:["🌱","Habit Tracker"],study:["📚","Study Planner"],goals:["🎯","Goals & Dreams"],expenses:["💰","Expense Tracker"],routine:["⏰","Daily Routine"],ideas:["💡","Ideas & Projects"],shopping:["🛒","Shopping List"],records:["📁","Important Records"],journal:["📖","Journal & Memories"]};
-const MODS=[["🤖","JARVIS Assistant"],["🗓️","Daily Life"],["🎓","Study & Assignments"],["🧠","GK, Affairs & Quiz"],["🗣️","Language Learning"],["🎤","Communication Skills"],["✝️","Bible Companion"],["⚙️","AI & Digital Skills"],["🛡️","Cybersecurity"],["📚","Book World"],["🏃","Fitness & Wellbeing"],["🥗","Food & Nutrition"],["❤️","Health & Care"],["💳","Money Manager"],["🏠","Room & Life Organizer"],["✈️","Travel Planner"],["🧩","Brain Training"],["🌍","World Explorer"],["⚖️","Decision Assistant"],["🏆","Skill Challenge"],["📊","Progress Dashboard"],["🔎","Knowledge Hub"],["📵","Digital Wellbeing"]];
+const MODS=[["🤖","JARVIS Assistant"],["🗓️","Daily Life"],["🎓","Study & Assignments"],["🧠","GK, Affairs & Quiz"],["🗣️","Language Learning"],["🎤","Communication Skills"],["✝️","Bible Companion"],["⚙️","AI & Digital Skills"],["🛡️","Cybersecurity"],["📚","Book World"],["🏋️","Fitness Trainer"],["🥗","Food & Nutrition"],["❤️","Health & Care"],["💳","Money Manager"],["🏠","Room & Life Organizer"],["✈️","Travel Planner"],["🧩","Brain Training"],["🌍","World Explorer"],["⚖️","Decision Assistant"],["🏆","Skill Challenge"],["📊","Progress Dashboard"],["🔎","Knowledge Hub"],["📵","Digital Wellbeing"]];
 const ALL={...CORE};MODS.forEach((m,i)=>ALL["m"+(i+1)]=m);
 
 /* ---------- storage ---------- */
@@ -90,14 +92,18 @@ const x=(k,def)=>data._x[k]??(data._x[k]=def);
 
 /* ---------- navigation ---------- */
 function go(k){
+ if(!k)unlocked=false;
  timers.forEach(clearInterval);timers=[];cleanup.forEach(f=>f());cleanup=[];
  if(window.speechSynthesis)speechSynthesis.cancel();
  cur=k;scrollTo(0,0);
  if(!k)return home();
  if(k==="backup")return backupPage();
  if(k==="studio")return studio();
+ if(k==="m7")open(bibleUrl(...x("bible",["Matthew",1])),"_blank","noopener");
  const [i,n]=ALL[k];
  $("app").innerHTML=`<button class="ghost" onclick="go('')">← Dashboard</button><h2>${i} ${esc(n)}</h2><div id="tool"></div><div id="list"></div>`;
+ if(k!=="records")unlocked=false;
+ if(CORE[k])return pro(k);
  (TOOLS[k]||(()=>{}))($("tool"));
  if(!NOLIST.includes(k))listUI(k);
 }
@@ -113,7 +119,7 @@ function home(){
 }
 function search(q,box){
  q=q.trim().toLowerCase();if(!q){box.innerHTML="";return}
- const h=[];Object.keys(ALL).forEach(k=>data[k].forEach(a=>{if((a.title+" "+a.detail).toLowerCase().includes(q))h.push([k,a])}));
+ const h=[];Object.keys(ALL).filter(k=>!hidden(k)).forEach(k=>data[k].forEach(a=>{if((a.title+" "+a.detail).toLowerCase().includes(q))h.push([k,a])}));
  box.innerHTML=h.slice(0,40).map(([k,a])=>`<div class="entry" onclick="go('${k}')">${ALL[k][0]} <b>${esc(a.title)}</b><br><small>${esc(ALL[k][1])} · ${esc(a.detail)}</small></div>`).join("")||"<small>No matches</small>";
 }
 
@@ -147,7 +153,7 @@ function listUI(k){
   const meta=[a.date,a.time,a.amt?"₹"+a.amt:"",a.type].filter(Boolean).join(" · ");
   d.innerHTML=`<strong>${a.done?"✓ ":""}${esc(a.title)}</strong><br><small>${esc(meta)}</small><div style="white-space:pre-wrap">${esc(a.detail)}</div>`;
   const b=(t,f,c)=>{const e=document.createElement("button");e.textContent=t;e.className=c||"ghost";e.onclick=f;d.appendChild(e)};
-  b(a.done?"Undo":"Done",()=>{a.done=!a.done;save();go(k)});
+  b(a.done?"Undo":"Done",()=>{a.done=!a.done;a.doneAt=a.done?day():"";save();go(k)});
   if(k==="habits"){
    const days=Array.isArray(a.days)?a.days:[],t=day();
    b((days.includes(t)?"✔ Today":"Check in")+" 🔥"+streak(days),()=>{a.days=days.includes(t)?days.filter(v=>v!==t):[...days,t];save();go(k)},"x");
@@ -189,9 +195,10 @@ function command(q){
  if(m=s.match(/^add (task|note|idea|shopping|goal|journal) (.+)/i)){const k={task:"tasks",note:"notes",idea:"ideas",shopping:"shopping",goal:"goals",journal:"journal"}[m[1].toLowerCase()];return add(k,{title:m[2]})?"Saved to "+ALL[k][1]:"Not saved"}
  if(m=s.match(/^spent (\d+(?:\.\d+)?) (?:on )?(.+)/i))return add("expenses",{title:m[2],amt:m[1],date:day()})?`Recorded ₹${m[1]} for ${m[2]}`:"Not saved";
  if(m=l.match(/^open (.+)/)){const k=Object.keys(ALL).find(k=>ALL[k][1].toLowerCase().includes(m[1]));if(k){setTimeout(()=>go(k),300);return"Opening "+ALL[k][1]}return"Section not found"}
+ if(/workout|gym|exercise/.test(l)){setTimeout(()=>go("m11"),300);return"Opening your Fitness Trainer"}
  if(/pending|my tasks|today/.test(l)){const t=data.tasks.filter(a=>!a.done).map(a=>a.title),e=data.calendar.filter(a=>a.date===day()).map(a=>a.title);return`Pending tasks: ${t.join(", ")||"none"}. Today's events: ${e.join(", ")||"none"}.`}
  if(/time|date/.test(l))return new Date().toLocaleString();
- if(m=l.match(/^(?:search|find) (.+)/)){const h=[];Object.keys(ALL).forEach(k=>data[k].forEach(a=>{if((a.title+" "+a.detail).toLowerCase().includes(m[1]))h.push(a.title+" ("+ALL[k][1]+")")}));return h.join("; ")||"Nothing found"}
+ if(m=l.match(/^(?:search|find) (.+)/)){const h=[];Object.keys(ALL).filter(k=>!hidden(k)).forEach(k=>data[k].forEach(a=>{if((a.title+" "+a.detail).toLowerCase().includes(m[1]))h.push(a.title+" ("+ALL[k][1]+")")}));return h.join("; ")||"Nothing found"}
  return"I understand: add task …, spent 50 on …, pending, search …, open …, time. I am a built-in command helper, not a real AI.";
 }
 
@@ -203,22 +210,97 @@ const LESSONS=[
 ["Matthew 11:25-30","മത്തായി 11:25-30","യേശുവിൽ വിശ്രമം","ഭാരം ചുമന്ന് ക്ഷീണിച്ചവരെ യേശു തന്റെ അടുക്കലേക്ക് വിളിക്കുകയും ആശ്വാസം വാഗ്ദാനം ചെയ്യുകയും ചെയ്യുന്നു.","അഞ്ച് മിനിറ്റ് ശാന്തമായി ഇരിക്കുക.","യേശുവേ, എന്റെ ഭാരങ്ങൾ അങ്ങയെ ഏൽപ്പിക്കുന്നു. ആമേൻ."],
 ["Luke 10:25-37","ലൂക്കോസ് 10:25-37","നല്ല ശമര്യക്കാരൻ","വഴിയിൽ മുറിവേറ്റു കിടന്ന മനുഷ്യനെ ഒരു ശമര്യക്കാരൻ സഹായിച്ചു. ആവശ്യത്തിലിരിക്കുന്ന ആരോടും കരുണ കാണിക്കാൻ യേശു പഠിപ്പിക്കുന്നു.","ഇന്ന് ഒരാളെ ചെറിയ രീതിയിൽ സഹായിക്കുക.","കർത്താവേ, കരുണയുള്ള ഹൃദയം എനിക്ക് തരേണമേ. ആമേൻ."],
 ["Luke 15:11-32","ലൂക്കോസ് 15:11-32","മുടിയനായ പുത്രൻ","വീടുവിട്ടുപോയ മകൻ തിരിച്ചുവന്നപ്പോൾ പിതാവ് സന്തോഷത്തോടെ സ്വീകരിച്ചു. ദൈവം ക്ഷമിക്കാൻ മനസ്സുള്ളവനാണ്.","ആരോടെങ്കിലും ക്ഷമിക്കാനോ ക്ഷമ ചോദിക്കാനോ ഉണ്ടോ എന്ന് ചിന്തിക്കുക.","പിതാവേ, എന്നോട് ക്ഷമിക്കുകയും ക്ഷമിക്കാൻ പഠിപ്പിക്കുകയും ചെയ്യേണമേ. ആമേൻ."]];
-const QUIZ=[["Capital of Australia?","Canberra","Sydney","Melbourne"],["Which planet is called the Red Planet?","Mars","Venus","Jupiter"],["Chemical symbol of gold?","Au","Ag","Go"],["Who wrote India's national anthem?","Rabindranath Tagore","Bankim Chandra Chatterjee","Sarojini Naidu"],["Largest ocean?","Pacific","Atlantic","Indian"],["The Indian Constitution came into force in?","1950","1947","1952"],["HTTPS mainly provides?","Encrypted connection","Faster Wi-Fi","Free storage"],["How many bones in an adult human body?","206","186","226"]];
+const QUIZ=`കേരള സംസ്ഥാനം രൂപീകൃതമായത്?|1956 നവംബർ 1|1950 ജനുവരി 26|1957 ഏപ്രിൽ 5|1949 ജൂലൈ 1|Kerala state was formed on?|1 November 1956|26 January 1950|5 April 1957|1 July 1949
+കേരളത്തിലെ ഏറ്റവും നീളം കൂടിയ നദി?|പെരിയാർ|ഭാരതപ്പുഴ|പമ്പ|ചാലിയാർ|Longest river in Kerala?|Periyar|Bharathapuzha|Pamba|Chaliyar
+കേരളത്തിലെ ഏറ്റവും ഉയരം കൂടിയ കൊടുമുടി?|ആനമുടി|അഗസ്ത്യകൂടം|മീശപ്പുലിമല|ചെമ്പ്ര|Highest peak in Kerala?|Anamudi|Agasthyakoodam|Meesapulimala|Chembra
+കേരളത്തിലെ ആദ്യ മുഖ്യമന്ത്രി?|ഇ.എം.എസ്. നമ്പൂതിരിപ്പാട്|പട്ടം താണുപിള്ള|സി. അച്യുതമേനോൻ|ആർ. ശങ്കർ|First Chief Minister of Kerala?|E.M.S. Namboodiripad|Pattom Thanu Pillai|C. Achutha Menon|R. Sankar
+കേരളത്തിലെ ആദ്യ ഗവർണർ?|ബി. രാമകൃഷ്ണ റാവു|വി.വി. ഗിരി|അജിത് പ്രസാദ് ജെയിൻ|ഭഗവാൻ സഹായ്|First Governor of Kerala?|B. Ramakrishna Rao|V.V. Giri|Ajit Prasad Jain|Bhagwan Sahay
+കേരളത്തിലെ ഏറ്റവും വലിയ ശുദ്ധജല തടാകം?|ശാസ്താംകോട്ട|വെള്ളായണി|പൂക്കോട്|മാനാഞ്ചിറ|Largest freshwater lake in Kerala?|Sasthamkotta|Vellayani|Pookode|Mananchira
+കേരളത്തിലെ ഏറ്റവും നീളം കൂടിയ കായൽ?|വേമ്പനാട്|അഷ്ടമുടി|കായംകുളം|പുന്നമട|Longest backwater lake in Kerala?|Vembanad|Ashtamudi|Kayamkulam|Punnamada
+കേരളത്തിന്റെ ഔദ്യോഗിക പക്ഷി?|മലമുഴക്കി വേഴാമ്പൽ|മയിൽ|തത്ത|കുയിൽ|State bird of Kerala?|Great hornbill|Peacock|Parrot|Cuckoo
+കേരളത്തിന്റെ ഔദ്യോഗിക പുഷ്പം?|കണിക്കൊന്ന|താമര|ചെമ്പരത്തി|മുല്ല|State flower of Kerala?|Kanikonna|Lotus|Hibiscus|Jasmine
+കേരളത്തിന്റെ ഔദ്യോഗിക വൃക്ഷം?|തെങ്ങ്|പ്ലാവ്|മാവ്|തേക്ക്|State tree of Kerala?|Coconut palm|Jackfruit|Mango|Teak
+കേരളത്തിന്റെ ഔദ്യോഗിക മത്സ്യം?|കരിമീൻ|മത്തി|അയല|നെയ്മീൻ|State fish of Kerala?|Karimeen (pearl spot)|Sardine|Mackerel|Seer fish
+വിസ്തീർണ്ണത്തിൽ കേരളത്തിലെ ഏറ്റവും ചെറിയ ജില്ല?|ആലപ്പുഴ|കാസർഗോഡ്|പത്തനംതിട്ട|കൊല്ലം|Smallest district in Kerala by area?|Alappuzha|Kasaragod|Pathanamthitta|Kollam
+കേരളത്തിൽ ഏറ്റവും ഒടുവിൽ രൂപീകരിച്ച ജില്ല?|കാസർഗോഡ്|പത്തനംതിട്ട|വയനാട്|ഇടുക്കി|Most recently formed district of Kerala?|Kasaragod|Pathanamthitta|Wayanad|Idukki
+സൈലന്റ് വാലി ദേശീയോദ്യാനം ഏത് ജില്ലയിൽ?|പാലക്കാട്|ഇടുക്കി|വയനാട്|മലപ്പുറം|Silent Valley National Park is in?|Palakkad|Idukki|Wayanad|Malappuram
+ഇരവികുളം ദേശീയോദ്യാനം സംരക്ഷിക്കുന്ന പ്രധാന ജീവി?|വരയാട്|സിംഹവാലൻ കുരങ്ങ്|ആന|കടുവ|Eravikulam National Park mainly protects?|Nilgiri tahr|Lion-tailed macaque|Elephant|Tiger
+ഇടുക്കി ആർച്ച് ഡാം ഏത് നദിയിലാണ്?|പെരിയാർ|പമ്പ|ചാലക്കുടിപ്പുഴ|മൂവാറ്റുപുഴ|Idukki arch dam is on which river?|Periyar|Pamba|Chalakudy|Muvattupuzha
+അതിരപ്പിള്ളി വെള്ളച്ചാട്ടം ഏത് നദിയിൽ?|ചാലക്കുടിപ്പുഴ|പെരിയാർ|ഭാരതപ്പുഴ|പമ്പ|Athirappilly falls are on which river?|Chalakudy|Periyar|Bharathapuzha|Pamba
+കേരളത്തിൽ കിഴക്കോട്ട് ഒഴുകുന്ന നദി?|കബനി|പെരിയാർ|പമ്പ|ചാലിയാർ|Which Kerala river flows east?|Kabani|Periyar|Pamba|Chaliyar
+പാലക്കാട് ചുരം കേരളത്തെ ബന്ധിപ്പിക്കുന്ന സംസ്ഥാനം?|തമിഴ്നാട്|കർണാടക|ആന്ധ്രാപ്രദേശ്|ഗോവ|Palakkad Gap connects Kerala with?|Tamil Nadu|Karnataka|Andhra Pradesh|Goa
+ഇന്ത്യയിലെ ആദ്യ സമ്പൂർണ്ണ സാക്ഷരതാ പട്ടണം?|കോട്ടയം|എറണാകുളം|തൃശ്ശൂർ|കണ്ണൂർ|First fully literate town in India?|Kottayam|Ernakulam|Thrissur|Kannur
+കേരളം സമ്പൂർണ്ണ സാക്ഷരത പ്രഖ്യാപിച്ച വർഷം?|1991|1989|1995|2001|Kerala declared total literacy in?|1991|1989|1995|2001
+കുടുംബശ്രീ പദ്ധതി ആരംഭിച്ച വർഷം?|1998|1995|2001|2005|Kudumbashree was launched in?|1998|1995|2001|2005
+ഇന്ത്യയിലെ ആദ്യ ടെക്നോപാർക്ക് സ്ഥിതി ചെയ്യുന്നത്?|തിരുവനന്തപുരം|കൊച്ചി|കോഴിക്കോട്|കൊല്ലം|India's first Technopark is in?|Thiruvananthapuram|Kochi|Kozhikode|Kollam
+കൊച്ചി അന്താരാഷ്ട്ര വിമാനത്താവളം സ്ഥിതി ചെയ്യുന്നത്?|നെടുമ്പാശ്ശേരി|കളമശ്ശേരി|അങ്കമാലി|വല്ലാർപാടം|Cochin International Airport is located at?|Nedumbassery|Kalamassery|Angamaly|Vallarpadam
+കേരള കലാമണ്ഡലം സ്ഥാപിച്ചത്?|വള്ളത്തോൾ നാരായണ മേനോൻ|കുമാരനാശാൻ|ഉള്ളൂർ|ജി. ശങ്കരക്കുറുപ്പ്|Who founded Kerala Kalamandalam?|Vallathol Narayana Menon|Kumaran Asan|Ulloor|G. Sankara Kurup
+'വീണപൂവ്' രചിച്ചത്?|കുമാരനാശാൻ|വള്ളത്തോൾ|ഉള്ളൂർ|ചങ്ങമ്പുഴ|Who wrote 'Veena Poovu'?|Kumaran Asan|Vallathol|Ulloor|Changampuzha
+'രമണൻ' രചിച്ചത്?|ചങ്ങമ്പുഴ|ഇടശ്ശേരി|വൈലോപ്പിള്ളി|പി. കുഞ്ഞിരാമൻ നായർ|Who wrote 'Ramanan'?|Changampuzha|Edasseri|Vyloppilli|P. Kunhiraman Nair
+'ഇന്ദുലേഖ' എഴുതിയത്?|ഒ. ചന്തുമേനോൻ|സി.വി. രാമൻപിള്ള|അപ്പു നെടുങ്ങാടി|തകഴി|Who wrote 'Indulekha'?|O. Chandu Menon|C.V. Raman Pillai|Appu Nedungadi|Thakazhi
+'ചെമ്മീൻ' നോവൽ എഴുതിയത്?|തകഴി ശിവശങ്കരപ്പിള്ള|വൈക്കം മുഹമ്മദ് ബഷീർ|എം.ടി. വാസുദേവൻ നായർ|കേശവദേവ്|Who wrote the novel 'Chemmeen'?|Thakazhi Sivasankara Pillai|Vaikom Muhammad Basheer|M.T. Vasudevan Nair|Kesavadev
+'ഒരു ദേശത്തിന്റെ കഥ' എഴുതിയത്?|എസ്.കെ. പൊറ്റെക്കാട്ട്|ഒ.വി. വിജയൻ|ഉറൂബ്|എം. മുകുന്ദൻ|Who wrote 'Oru Desathinte Katha'?|S.K. Pottekkatt|O.V. Vijayan|Uroob|M. Mukundan
+'ഖസാക്കിന്റെ ഇതിഹാസം' എഴുതിയത്?|ഒ.വി. വിജയൻ|എം. മുകുന്ദൻ|ആനന്ദ്|കാക്കനാടൻ|Who wrote 'Khasakkinte Itihasam'?|O.V. Vijayan|M. Mukundan|Anand|Kakkanadan
+മലയാളത്തിൽ ആദ്യ ജ്ഞാനപീഠം നേടിയത്?|ജി. ശങ്കരക്കുറുപ്പ്|തകഴി|എസ്.കെ. പൊറ്റെക്കാട്ട്|എം.ടി.|First Jnanpith winner in Malayalam?|G. Sankara Kurup|Thakazhi|S.K. Pottekkatt|M.T.
+ആദ്യ മലയാള സിനിമ?|വിഗതകുമാരൻ|ബാലൻ|മാർത്താണ്ഡവർമ്മ|നീലക്കുയിൽ|First Malayalam film?|Vigathakumaran|Balan|Marthanda Varma|Neelakkuyil
+വൈക്കം സത്യാഗ്രഹം ആരംഭിച്ച വർഷം?|1924|1931|1919|1936|Vaikom Satyagraha began in?|1924|1931|1919|1936
+ഗുരുവായൂർ സത്യാഗ്രഹം നടന്ന വർഷം?|1931|1924|1936|1947|Guruvayur Satyagraha was launched in?|1931|1924|1936|1947
+ക്ഷേത്ര പ്രവേശന വിളംബരം നടന്ന വർഷം?|1936|1924|1931|1947|The Temple Entry Proclamation was issued in?|1936|1924|1931|1947
+ശ്രീനാരായണ ഗുരു അരുവിപ്പുറം പ്രതിഷ്ഠ നടത്തിയത്?|1888|1903|1856|1914|Sree Narayana Guru's Aruvippuram consecration was in?|1888|1903|1856|1914
+എസ്.എൻ.ഡി.പി. യോഗം സ്ഥാപിതമായ വർഷം?|1903|1888|1914|1907|SNDP Yogam was founded in?|1903|1888|1914|1907
+നായർ സർവീസ് സൊസൈറ്റി സ്ഥാപിച്ചത്?|മന്നത്ത് പത്മനാഭൻ|കെ. കേളപ്പൻ|സഹോദരൻ അയ്യപ്പൻ|ജി.പി. പിള്ള|Who founded the Nair Service Society?|Mannathu Padmanabhan|K. Kelappan|Sahodaran Ayyappan|G.P. Pillai
+'വില്ലുവണ്ടി സമരം' നയിച്ചത്?|അയ്യങ്കാളി|ചട്ടമ്പി സ്വാമികൾ|വാഗ്ഭടാനന്ദൻ|പണ്ഡിറ്റ് കറുപ്പൻ|Who led the Villuvandi agitation?|Ayyankali|Chattampi Swamikal|Vagbhatananda|Pandit Karuppan
+'മിശ്രഭോജനം' സംഘടിപ്പിച്ചത്?|സഹോദരൻ അയ്യപ്പൻ|അയ്യങ്കാളി|വി.ടി. ഭട്ടതിരിപ്പാട്|കുമാരനാശാൻ|Who organised Misrabhojanam?|Sahodaran Ayyappan|Ayyankali|V.T. Bhattathiripad|Kumaran Asan
+കേരള ഗാന്ധി എന്നറിയപ്പെടുന്നത്?|കെ. കേളപ്പൻ|എ.കെ. ഗോപാലൻ|മന്നത്ത് പത്മനാഭൻ|ടി.കെ. മാധവൻ|Who is known as Kerala Gandhi?|K. Kelappan|A.K. Gopalan|Mannathu Padmanabhan|T.K. Madhavan
+കുണ്ടറ വിളംബരം നടത്തിയത്?|വേലുത്തമ്പി ദളവ|പാലിയത്തച്ചൻ|മാർത്താണ്ഡവർമ്മ|പഴശ്ശിരാജ|Who issued the Kundara Proclamation?|Velu Thampi Dalawa|Paliath Achan|Marthanda Varma|Pazhassi Raja
+കുളച്ചൽ യുദ്ധം നടന്ന വർഷം?|1741|1721|1757|1812|The Battle of Colachel was fought in?|1741|1721|1757|1812
+ആറ്റിങ്ങൽ കലാപം നടന്ന വർഷം?|1721|1741|1809|1697|The Attingal revolt took place in?|1721|1741|1809|1697
+കുറിച്യർ കലാപം നടന്ന വർഷം?|1812|1805|1857|1921|The Kurichya revolt took place in?|1812|1805|1857|1921
+വാഗൺ ട്രാജഡി ബന്ധപ്പെട്ടിരിക്കുന്നത്?|1921 മലബാർ കലാപം|ഉപ്പ് സത്യാഗ്രഹം|ക്വിറ്റ് ഇന്ത്യ സമരം|പുന്നപ്ര-വയലാർ സമരം|The Wagon Tragedy is linked to?|1921 Malabar Rebellion|Salt Satyagraha|Quit India Movement|Punnapra-Vayalar uprising
+കേരളത്തിൽ ഉപ്പ് സത്യാഗ്രഹത്തിന്റെ പ്രധാന കേന്ദ്രം?|പയ്യന്നൂർ|ഗുരുവായൂർ|വൈക്കം|ആലുവ|Main centre of the Salt Satyagraha in Kerala?|Payyanur|Guruvayur|Vaikom|Aluva
+പുന്നപ്ര-വയലാർ സമരം നടന്ന വർഷം?|1946|1942|1938|1948|The Punnapra-Vayalar uprising was in?|1946|1942|1938|1948
+ഇന്ത്യയുടെ ആദ്യ രാഷ്ട്രപതി?|ഡോ. രാജേന്ദ്ര പ്രസാദ്|ഡോ. എസ്. രാധാകൃഷ്ണൻ|ജവഹർലാൽ നെഹ്‌റു|സി. രാജഗോപാലാചാരി|First President of India?|Dr. Rajendra Prasad|Dr. S. Radhakrishnan|Jawaharlal Nehru|C. Rajagopalachari
+ഭരണഘടനാ കരട് സമിതിയുടെ അധ്യക്ഷൻ?|ഡോ. ബി.ആർ. അംബേദ്കർ|രാജേന്ദ്ര പ്രസാദ്|സർദാർ പട്ടേൽ|കെ.എം. മുൻഷി|Chairman of the Constitution Drafting Committee?|Dr. B.R. Ambedkar|Rajendra Prasad|Sardar Patel|K.M. Munshi
+അയിത്തം നിരോധിക്കുന്ന അനുച്ഛേദം?|അനുച്ഛേദം 17|അനുച്ഛേദം 14|അനുച്ഛേദം 21|അനുച്ഛേദം 32|Which Article abolishes untouchability?|Article 17|Article 14|Article 21|Article 32
+വിവരാവകാശ നിയമം പാസാക്കിയ വർഷം?|2005|2002|2009|2013|The Right to Information Act was passed in?|2005|2002|2009|2013
+ജീവകം C യുടെ കുറവ് മൂലമുള്ള രോഗം?|സ്കർവി|റിക്കറ്റ്സ്|ബെറിബെറി|നിശാന്ധത|Vitamin C deficiency causes?|Scurvy|Rickets|Beriberi|Night blindness
+അന്തരീക്ഷത്തിൽ ഏറ്റവും കൂടുതലുള്ള വാതകം?|നൈട്രജൻ|ഓക്സിജൻ|കാർബൺ ഡൈ ഓക്സൈഡ്|ആർഗൺ|Most abundant gas in the atmosphere?|Nitrogen|Oxygen|Carbon dioxide|Argon
+(2026) കേരള മുഖ്യമന്ത്രി?|വി.ഡി. സതീശൻ|രമേശ് ചെന്നിത്തല|പിണറായി വിജയൻ|കെ.സി. വേണുഗോപാൽ|(2026) Chief Minister of Kerala?|V.D. Satheesan|Ramesh Chennithala|Pinarayi Vijayan|K.C. Venugopal
+(2026) പുതിയ മുഖ്യമന്ത്രി സത്യപ്രതിജ്ഞ ചെയ്ത തീയതി?|മേയ് 18|മേയ് 4|ഏപ്രിൽ 9|ജൂൺ 1|(2026) Date the new Chief Minister was sworn in?|18 May|4 May|9 April|1 June
+(2026) നിയമസഭാ സ്പീക്കർ?|തിരുവഞ്ചൂർ രാധാകൃഷ്ണൻ|എ.എൻ. ഷംസീർ|സണ്ണി ജോസഫ്|എം.ബി. രാജേഷ്|(2026) Speaker of the Kerala Assembly?|Thiruvanchoor Radhakrishnan|A.N. Shamseer|Sunny Joseph|M.B. Rajesh
+(2026) പ്രതിപക്ഷ നേതാവ്?|പിണറായി വിജയൻ|വി.ഡി. സതീശൻ|കെ.കെ. ശൈലജ|എം.വി. ഗോവിന്ദൻ|(2026) Leader of the Opposition in Kerala?|Pinarayi Vijayan|V.D. Satheesan|K.K. Shailaja|M.V. Govindan
+(2026) ആഭ്യന്തര മന്ത്രി?|രമേശ് ചെന്നിത്തല|കെ. മുരളീധരൻ|പി.കെ. കുഞ്ഞാലിക്കുട്ടി|സണ്ണി ജോസഫ്|(2026) Home Minister of Kerala?|Ramesh Chennithala|K. Muraleedharan|P.K. Kunhalikutty|Sunny Joseph
+(2026) കേരള ഗവർണർ?|രാജേന്ദ്ര വിശ്വനാഥ് ആർലേക്കർ|ആരിഫ് മുഹമ്മദ് ഖാൻ|പി. സദാശിവം|സി.വി. ആനന്ദബോസ്|(2026) Governor of Kerala?|Rajendra Vishwanath Arlekar|Arif Mohammed Khan|P. Sathasivam|C.V. Ananda Bose
+(2026) നിയമസഭാ തിരഞ്ഞെടുപ്പ് നടന്ന തീയതി?|ഏപ്രിൽ 9|ഏപ്രിൽ 26|മേയ് 4|മാർച്ച് 30|(2026) Kerala Assembly election was held on?|9 April|26 April|4 May|30 March
+(2026) എഴുത്തച്ഛൻ പുരസ്കാരം നേടിയത്?|മേതിൽ രാധാകൃഷ്ണൻ|എൻ.എസ്. മാധവൻ|സാറാ ജോസഫ്|എം. മുകുന്ദൻ|(2026) Ezhuthachan Puraskaram winner?|Methil Radhakrishnan|N.S. Madhavan|Sarah Joseph|M. Mukundan
+(2026) സാഹിത്യ നൊബേൽ നേടിയത്?|ആൻ കാർസൺ|ഹാൻ കാങ്|ലാസ്ലോ ക്രാസ്നഹോർക്കൈ|സൽമാൻ റുഷ്ദി|(2026) Nobel Prize in Literature winner?|Anne Carson|Han Kang|Laszlo Krasznahorkai|Salman Rushdie
+(2026) സമാധാന നൊബേൽ നേടിയത്?|നവി പിള്ള|നർഗീസ് മുഹമ്മദി|മരിയ കൊറിന മചാഡോ|നിഹോൺ ഹിഡാൻക്യോ|(2026) Nobel Peace Prize winner?|Navi Pillay|Narges Mohammadi|Maria Corina Machado|Nihon Hidankyo`.split("\n").map(l=>l.split("|"));
+const CODES="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
+const bibleUrl=(en,ch)=>"https://www.bible.com/bible/1912/"+CODES[BOOKS.findIndex(b=>b[0]===en)]+"."+ch+".IRVMAL";
+const BOOKS="Genesis:ഉല്പത്തി,Exodus:പുറപ്പാട്,Leviticus:ലേവ്യപുസ്തകം,Numbers:സംഖ്യാപുസ്തകം,Deuteronomy:ആവർത്തനം,Joshua:യോശുവ,Judges:ന്യായാധിപന്മാർ,Ruth:രൂത്ത്,1 Samuel:1 ശമൂവേൽ,2 Samuel:2 ശമൂവേൽ,1 Kings:1 രാജാക്കന്മാർ,2 Kings:2 രാജാക്കന്മാർ,1 Chronicles:1 ദിനവൃത്താന്തം,2 Chronicles:2 ദിനവൃത്താന്തം,Ezra:എസ്രാ,Nehemiah:നെഹെമ്യാവ്,Esther:എസ്ഥേർ,Job:ഇയ്യോബ്,Psalms:സങ്കീർത്തനങ്ങൾ,Proverbs:സദൃശവാക്യങ്ങൾ,Ecclesiastes:സഭാപ്രസംഗി,Song of Songs:ഉത്തമഗീതം,Isaiah:യെശയ്യാവ്,Jeremiah:യിരെമ്യാവ്,Lamentations:വിലാപങ്ങൾ,Ezekiel:യെഹെസ്കേൽ,Daniel:ദാനീയേൽ,Hosea:ഹോശേയ,Joel:യോവേൽ,Amos:ആമോസ്,Obadiah:ഓബദ്യാവ്,Jonah:യോനാ,Micah:മീഖാ,Nahum:നഹൂം,Habakkuk:ഹബക്കൂക്,Zephaniah:സെഫന്യാവ്,Haggai:ഹഗ്ഗായി,Zechariah:സെഖര്യാവ്,Malachi:മലാഖി,Matthew:മത്തായി,Mark:മർക്കൊസ്,Luke:ലൂക്കോസ്,John:യോഹന്നാൻ,Acts:അപ്പൊസ്തല പ്രവൃത്തികൾ,Romans:റോമർ,1 Corinthians:1 കൊരിന്ത്യർ,2 Corinthians:2 കൊരിന്ത്യർ,Galatians:ഗലാത്യർ,Ephesians:എഫെസ്യർ,Philippians:ഫിലിപ്പിയർ,Colossians:കൊലൊസ്സ്യർ,1 Thessalonians:1 തെസ്സലൊനീക്യർ,2 Thessalonians:2 തെസ്സലൊനീക്യർ,1 Timothy:1 തിമൊഥെയൊസ്,2 Timothy:2 തിമൊഥെയൊസ്,Titus:തീത്തൊസ്,Philemon:ഫിലേമോൻ,Hebrews:എബ്രായർ,James:യാക്കോബ്,1 Peter:1 പത്രൊസ്,2 Peter:2 പത്രൊസ്,1 John:1 യോഹന്നാൻ,2 John:2 യോഹന്നാൻ,3 John:3 യോഹന്നാൻ,Jude:യൂദാ,Revelation:വെളിപ്പാട്".split(",").map(v=>v.split(":"));
 const dayNum=()=>Math.floor((Date.now()+19800000)/864e5);
 
+/* name|beginner sets x reps|regular sets x reps|rest|trainer tip */
+const GYM={
+chest:["നെഞ്ച് (Chest)",["Push-up (incline if hard)|2×8–10|3×12–15|60s|ശരീരം നേർരേഖയിൽ. കൈമുട്ട് 45° ആയി താഴ്ത്തുക.","Flat bench press|2×10|4×6–10|90s|ഷോൾഡർ ബ്ലേഡ് പിന്നോട്ട്, കാൽ നിലത്ത് ഉറപ്പിക്കുക. ഒരാളെ സ്പോട്ടിന് നിർത്തുക.","Incline dumbbell press|2×10|3×8–12|90s|ബെഞ്ച് 30°. ഡംബൽ പതുക്കെ താഴ്ത്തുക.","Pec deck / cable fly|2×12|3×12–15|60s|കൈമുട്ട് അല്പം മടക്കി, നെഞ്ച് ചുരുക്കുക."]],
+back:["പുറം (Back)",["Lat pulldown|2×10|4×8–12|75s|നെഞ്ചിലേക്ക് വലിക്കുക. കഴുത്തിനു പിന്നിലേക്ക് വേണ്ട.","Seated cable row|2×10|3×10–12|75s|പുറം നിവർത്തി, കൈമുട്ട് പിന്നോട്ട്.","One-arm dumbbell row|2×10|3×8–12|60s|ഒരു വശം വീതം. ശരീരം തിരിക്കരുത്.","Back extension|2×10|3×12–15|60s|പതുക്കെ. അധികം പിന്നോട്ട് വളയരുത്."]],
+shoulders:["തോൾ (Shoulders)",["Dumbbell shoulder press|2×10|4×8–10|90s|നടുവ് വളയ്ക്കരുത്, വയർ ടൈറ്റ്.","Lateral raise|2×12|3×12–15|60s|ഭാരം കുറച്ച്, തോൾ ഉയരം വരെ.","Rear delt fly|2×12|3×12–15|60s|മുന്നോട്ട് ചാഞ്ഞ് കൈ വശങ്ങളിലേക്ക്.","Face pull|2×12|3×15|60s|കയർ മുഖത്തിന് നേരെ വലിക്കുക."]],
+biceps:["ബൈസെപ്സ് (Biceps)",["Dumbbell curl|2×10|3×10–12|60s|കൈമുട്ട് വശത്ത് ഉറപ്പിക്കുക.","Hammer curl|2×10|3×10–12|60s|കൈപ്പത്തി അകത്തേക്ക്.","Barbell curl|2×10|3×8–10|75s|ശരീരം ആട്ടരുത്."]],
+triceps:["ട്രൈസെപ്സ് (Triceps)",["Cable pushdown|2×12|3×10–15|60s|മുകൾക്കൈ അനങ്ങരുത്.","Overhead dumbbell extension|2×10|3×10–12|60s|കൈമുട്ട് തലയോട് ചേർത്ത്.","Bench dip|2×8|3×10–15|60s|തോൾ വേദനിച്ചാൽ നിർത്തുക."]],
+forearms:["കൈത്തണ്ട (Forearms)",["Wrist curl|2×15|3×15–20|45s|ചെറിയ ഭാരം, മുഴുവൻ ചലനം.","Reverse wrist curl|2×15|3×15–20|45s|പതുക്കെ ചെയ്യുക.","Farmer's walk|2×30m|3×40m|60s|നിവർന്ന് നടക്കുക."]],
+abs:["വയർ (Abs)",["Plank|2×20s|3×45–60s|45s|ഇടുപ്പ് താഴരുത്, ശ്വാസം പിടിക്കരുത്.","Crunch|2×12|3×15–20|45s|കഴുത്ത് വലിക്കരുത്.","Lying leg raise|2×8|3×12–15|60s|നടുവ് നിലത്ത് അമർത്തുക.","Dead bug|2×8|3×10–12|45s|ഓരോ വശവും പതുക്കെ."]],
+quads:["തുട മുൻഭാഗം (Quads)",["Squat (bodyweight first)|2×10|4×6–10|120s|കാൽമുട്ട് വിരലുകളുടെ ദിശയിൽ, പുറം നേരെ.","Leg press|2×12|3×10–12|90s|മുട്ട് പൂർണ്ണമായി ലോക്ക് ചെയ്യരുത്.","Walking lunge|2×8|3×10–12|75s|ഓരോ കാലിനും. ബാലൻസ് നോക്കുക.","Leg extension|2×12|3×12–15|60s|നിയന്ത്രിച്ച് താഴ്ത്തുക."]],
+hamstrings:["തുട പിൻഭാഗം (Hamstrings)",["Romanian deadlift|2×10|3×8–10|120s|ഇടുപ്പ് പിന്നോട്ട്, പുറം വളയരുത്. ആദ്യം ട്രെയിനറെ കാണിക്കുക.","Leg curl|2×12|3×10–15|60s|പതുക്കെ വിടുക."]],
+glutes:["ഇടുപ്പ് (Glutes)",["Glute bridge|2×12|3×15|60s|മുകളിൽ ഒരു സെക്കൻഡ് പിടിക്കുക.","Hip thrust|2×10|4×8–12|90s|താടി താഴ്ത്തി, നടുവ് അധികം വളയ്ക്കരുത്.","Step-up|2×8|3×10–12|60s|ഓരോ കാലിനും, ഉറപ്പുള്ള ബോക്സ്."]],
+calves:["കണങ്കാൽ (Calves)",["Standing calf raise|2×15|4×12–20|45s|മുകളിൽ പിടിച്ച് പതുക്കെ താഴ്ത്തുക.","Seated calf raise|2×15|3×15–20|45s|മുഴുവൻ സ്ട്രെച്ച് ചെയ്യുക."]]
+};
+const SPLIT=[[],["chest","triceps"],["back","biceps"],["quads","hamstrings","calves"],["shoulders","abs"],["chest","back"],["glutes","biceps","triceps","forearms","abs"]];
+function bodySVG(){
+ const r=(k,x,y,w,h)=>`<rect data-m="${k}" x="${x}" y="${y}" width="${w}" height="${h}" rx="7"/>`,pair=(k,x,y,w,h,o)=>r(k,o+x,y,w,h)+r(k,o+100-x-w,y,w,h);
+ const man=(o,label,inner)=>`<circle cx="${o+50}" cy="18" r="13" class="hd"/>${inner}<text x="${o+50}" y="232">${label}</text>`;
+ return`<svg class="body" viewBox="0 0 220 238">${man(0,"FRONT",pair("shoulders",17,36,17,18,0)+r("chest",36,38,28,26)+pair("biceps",13,57,14,30,0)+pair("forearms",9,90,13,34,0)+r("abs",38,67,24,42)+pair("quads",32,113,17,54,0)+pair("calves",34,171,13,46,0))}${man(115,"BACK",pair("shoulders",17,36,17,18,115)+r("back",151,38,28,68)+pair("triceps",13,57,14,30,115)+pair("forearms",9,90,13,34,115)+pair("glutes",33,109,16,24,115)+pair("hamstrings",32,136,17,36,115)+pair("calves",34,176,13,42,115))}</svg>`;
+}
 const TOOLS={
-calendar(b){
- let m=new Date();m.setDate(1);const c=card(b,"");
- const draw=()=>{const y=m.getFullYear(),mo=m.getMonth(),n=new Date(y,mo+1,0).getDate();
-  c.innerHTML=`<div class="row"><button>‹</button><b style="text-align:center">${m.toLocaleString("en",{month:"long",year:"numeric"})}</b><button>›</button></div><div class="cal">${[..."SMTWTFS"].map(d=>`<small>${d}</small>`).join("")}${"<i></i>".repeat(new Date(y,mo,1).getDay())}${Array.from({length:n},(_,i)=>{const d=day(new Date(y,mo,i+1));return`<button data-d="${d}" class="${data.calendar.some(a=>a.date===d)?"has":"ghost"} ${d===day()?"today":""}">${i+1}</button>`}).join("")}</div><button id="ics">Send events to phone calendar (.ics)</button>`;
-  const [p,q]=c.querySelectorAll(".row button");p.onclick=()=>{m.setMonth(mo-1);draw()};q.onclick=()=>{m.setMonth(mo+1);draw()};
-  c.querySelectorAll("[data-d]").forEach(e=>e.onclick=()=>{$("eDate").value=e.dataset.d;$("eT").focus()});
-  $("ics").onclick=()=>{const t=s=>String(s||"").replace(/([\\;,])/g,"\\$1").replace(/\r?\n/g,"\\n"),ev=data.calendar.filter(a=>a.date);
-   if(!ev.length)return alert("Add an event with a date first");
-   dl(["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//JARVIS//EN",...ev.flatMap(a=>["BEGIN:VEVENT","UID:"+a.id+"@jarvis","DTSTAMP:"+new Date().toISOString().replace(/[-:]|\.\d+/g,""),"DTSTART;VALUE=DATE:"+a.date.replace(/-/g,""),"SUMMARY:"+t(a.title),"DESCRIPTION:"+t(a.detail),"END:VEVENT"]),"END:VCALENDAR"].join("\r\n"),"jarvis-events.ics","text/calendar")};
- };draw();
-},
-study(b){timer(b,25,"Focus session")},
 m1(b){
  const c=card(b,`<small>Offline command helper. Try “add task revise maths” or “spent 40 on tea”.</small><div id="log"></div><input id="q" placeholder="Type a command"><button id="send">Send</button><button id="mic">🎙 Speak</button><label><input type="checkbox" id="tts"> Read replies aloud</label>`);
  const run=()=>{const q=$("q").value.trim();if(!q)return;const r=command(q);$("log").insertAdjacentHTML("beforeend",`<p><b>You:</b> ${esc(q)}<br><b>JARVIS:</b> ${esc(r)}</p>`);$("q").value="";if($("tts").checked)say(r)};
@@ -239,13 +321,18 @@ m3(b){
  timer(b,25,"Study timer");
 },
 m4(b){
- const c=card(b,"");let score=0,n=0;
- const next=()=>{const q=rand(QUIZ),o=q.slice(1).sort(()=>Math.random()-.5);
-  c.innerHTML=`<small>Score ${score}/${n}</small><p><b>${q[0]}</b></p>`;
-  o.forEach(v=>{const e=document.createElement("button");e.textContent=v;e.onclick=()=>{n++;const ok=v===q[1];score+=ok;alert(ok?"Correct!":"Answer: "+q[1]);next()};c.appendChild(e)})};next();
+ let lang=x("qlang","ml"),score=0,n=0;const seen=x("seen",[]);
+ const top=card(b,`<b>PSC GK & Current Affairs</b><select><option value="ml">മലയാളം</option><option value="en">English</option></select><div></div>`),sel=top.querySelector("select"),c=top.querySelector("div");sel.value=lang;
+ const next=()=>{const ml=lang==="ml",left=QUIZ.filter(r=>!seen.includes(r[0]));
+  if(!left.length){c.innerHTML=`<p>${ml?"എല്ലാ ചോദ്യങ്ങളും കഴിഞ്ഞു":"All questions done"} · Score ${score}/${n}</p><button>${ml?"വീണ്ടും തുടങ്ങുക":"Start again"}</button>`;c.querySelector("button").onclick=()=>{seen.length=0;score=n=0;save();next()};return}
+  const row=rand(left),q=row.slice(ml?0:5,ml?5:10),o=q.slice(1).sort(()=>Math.random()-.5);
+  c.innerHTML=`<small>Score ${score}/${n} · ${ml?"ബാക്കി":"Left"} ${left.length}/${QUIZ.length}</small><p><b>${esc(q[0])}</b></p>`;
+  o.forEach((v,i)=>{const e=document.createElement("button");e.textContent="ABCD"[i]+") "+v;e.style.cssText="display:block;width:100%;text-align:left";
+   e.onclick=()=>{n++;const ok=v===q[1];score+=ok;seen.push(row[0]);save();alert(ok?(ml?"ശരി!":"Correct!"):(ml?"ശരിയുത്തരം: ":"Answer: ")+q[1]);next()};c.appendChild(e)})};
+ sel.onchange=()=>{lang=data._x.qlang=sel.value;save();next()};next();
  const r=card(b,`<button>Review one of my questions</button><p></p>`);
  r.firstChild.onclick=()=>{if(!data.m4.length)return alert("Add your own questions below");const q=rand(data.m4);r.lastChild.textContent=q.title;setTimeout(()=>alert("Answer: "+(q.detail||"not entered")),2500)};
- card(b,"<b>Current affairs (live websites)</b><br>"+link("PIB","https://pib.gov.in")+link("BBC World","https://www.bbc.com/news/world")+link("The Hindu","https://www.thehindu.com"));
+ card(b,"<b>PSC & current affairs (live websites)</b><br>"+link("Kerala PSC","https://www.keralapsc.gov.in")+link("PIB","https://pib.gov.in")+link("The Hindu","https://www.thehindu.com"));
 },
 m5(b){
  const c=card(b,`<b>Flashcards</b> <small>(add “word = meaning” below)</small><div class="big">—</div><select id="lg"><option value="en-IN">English</option><option value="hi-IN">Hindi</option><option value="es-ES">Spanish</option><option value="fr-FR">French</option><option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option></select><button>Next</button><button>Flip</button><button>🔊 Listen</button>`);
@@ -266,8 +353,11 @@ m6(b){
  timer(b,1,"Speaking timer");
 },
 m7(b){
+ const r=card(b,`<b>📖 മലയാളം ബൈബിൾ വായിക്കുക</b><select>${BOOKS.map(k=>`<option value="${k[0]}">${k[1]}</option>`).join("")}</select><input type="number" min="1" value="1" inputmode="numeric" aria-label="അധ്യായം"><button>വായിക്കുക</button><br><small>അധ്യായം നമ്പർ നൽകുക. ഇന്റർനെറ്റ് ആവശ്യമാണ്.</small>`),bk=r.querySelector("select"),ch=r.querySelector("input"),last=x("bible",["Matthew",1]);
+ bk.value=last[0];ch.value=last[1];
+ r.querySelector("button").onclick=()=>{data._x.bible=[bk.value,Math.max(1,+ch.value|0)];save();open(bibleUrl(...data._x.bible),"_blank","noopener")};
  const [ref,name,title,lesson,task,prayer]=LESSONS[dayNum()%LESSONS.length];
- const c=card(b,`<small>ഇന്നത്തെ ബൈബിൾ പാഠം · ${name}</small><h3>${title}</h3><p>${lesson}</p><p><b>ഇന്ന് ചെയ്യാൻ:</b> ${task}</p><p><b>പ്രാർത്ഥന:</b> ${prayer}</p><button>🔊 കേൾക്കുക</button><br>${link("വേദഭാഗം വായിക്കുക","https://www.biblegateway.com/passage/?search="+encodeURIComponent(ref)+"&version=ERV-ML")}`);
+ const c=card(b,`<small>ഇന്നത്തെ ബൈബിൾ പാഠം · ${name}</small><h3>${title}</h3><p>${lesson}</p><p><b>ഇന്ന് ചെയ്യാൻ:</b> ${task}</p><p><b>പ്രാർത്ഥന:</b> ${prayer}</p><button>🔊 കേൾക്കുക</button><br>${link("വേദഭാഗം വായിക്കുക",bibleUrl(ref.replace(/ \d.*$/,""),ref.match(/ (\d+)/)[1]))}`);
  c.querySelector("button").onclick=()=>say([title,lesson,task,prayer].join(". "),"ml-IN");
 },
 m8(b){
@@ -284,9 +374,19 @@ m9(b){
 },
 m10(b){const c=card(b,`<input placeholder="Search books online"><button>Search Open Library</button>`);c.querySelector("button").onclick=()=>open("https://openlibrary.org/search?q="+encodeURIComponent(c.querySelector("input").value),"_blank","noopener")},
 m11(b){
- const c=card(b,"How do you feel today?<br>"),m=x("mood",{});
- ["😀","🙂","😐","😔","😫"].forEach(e=>{const t=document.createElement("button");t.textContent=e;t.className=m[day()]===e?"":"ghost";t.onclick=()=>{m[day()]=e;save();go("m11")};c.appendChild(t)});
- timer(b,10,"Workout timer");
+ const gym=x("gym",{level:1,log:{}}),t=day(),today=SPLIT[new Date().getDay()],done=gym.log[t]||(gym.log[t]={});
+ const names=l=>l.map(k=>GYM[k][0]).join(" + ");
+ const c=card(b,`<b>🏋️ Personal Trainer</b><p>ഇന്നത്തെ workout: <b>${today.length?names(today):"വിശ്രമ ദിവസം (Rest) — ചെറിയ നടത്തവും stretching-ഉം"}</b></p><select aria-label="Level"><option value="1">Beginner (തുടക്കക്കാർ)</option><option value="2">Regular</option></select><br>${today.length?'<button id="td">ഇന്നത്തെ list കാണിക്കുക</button>':""}<p><small>ശരീരഭാഗത്തിൽ തൊടുക 👇</small></p>${bodySVG()}<div id="ex"></div>`);
+ const sel=c.querySelector("select"),out=c.querySelector("#ex");sel.value=gym.level;let shown=[];
+ const show=keys=>{shown=keys;c.querySelectorAll("[data-m]").forEach(e=>e.classList.toggle("on",keys.includes(e.dataset.m)));
+  out.innerHTML=`<div class="card">🔥 <b>Warm-up 5–10 മിനിറ്റ്.</b> ആദ്യ set ചെറിയ ഭാരത്തിൽ. അവസാന 2 rep പ്രയാസമായിട്ടും form തെറ്റാത്ത ഭാരം എടുക്കുക. കുത്തുന്ന വേദന, തലകറക്കം, നെഞ്ചുവേദന ഉണ്ടായാൽ ഉടൻ നിർത്തി ഡോക്ടറെ കാണുക. അസുഖമോ പരിക്കോ ഉണ്ടെങ്കിൽ തുടങ്ങും മുമ്പ് ഡോക്ടറോട് ചോദിക്കുക.</div>`+keys.map(k=>`<h3>${GYM[k][0]}</h3>`+GYM[k][1].map(e=>{const [n,a,z,rest,tip]=e.split("|"),id=k+":"+n;return`<div class="entry"><b>${n}</b><br>Sets × reps: <b>${gym.level>1?z:a}</b> · Rest ${rest}<br><small>🗣️ ${tip}</small><input data-w="${esc(id)}" placeholder="എടുത്ത ഭാരം / reps" value="${esc(done[id]||"")}"><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(n+" proper form")}" target="_blank" rel="noopener">▶ ചെയ്യുന്ന വിധം കാണുക</a></div>`}).join("")).join("");
+  out.querySelectorAll("[data-w]").forEach(i=>i.onchange=()=>{done[i.dataset.w]=i.value;save()})};
+ c.querySelectorAll("[data-m]").forEach(e=>e.onclick=()=>{show([e.dataset.m]);out.scrollIntoView({behavior:"smooth"})});
+ sel.onchange=()=>{gym.level=+sel.value;save();if(shown.length)show(shown)};
+ if($("td"))$("td").onclick=()=>show(today);
+ timer(b,1,"Rest timer (മിനിറ്റ്)");
+ const m=x("mood",{}),f=card(b,"How do you feel today?<br>");
+ ["😀","🙂","😐","😔","😫"].forEach(e=>{const u=document.createElement("button");u.textContent=e;u.className=m[t]===e?"":"ghost";u.onclick=()=>{m[t]=e;save();go("m11")};f.appendChild(u)});
 },
 m12(b){
  const w=x("water",{}),t=day(),c=card(b,`💧 Water today<div class="big">${w[t]||0} glasses</div><button>+1</button><button class="ghost">−1</button>`);
@@ -351,6 +451,7 @@ function dl(content,name,type){
  const a=document.createElement("a"),u=URL.createObjectURL(content instanceof Blob?content:new Blob([content],{type:type||"application/json"}));
  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
 }
+const deep=(a,b)=>{if(b===undefined)return a;if(Array.isArray(a)&&Array.isArray(b)){const k=new Set(b.map(v=>JSON.stringify(v?.id??v)));return[...b,...a.filter(v=>!k.has(JSON.stringify(v?.id??v)))]}if(isObj(a)&&isObj(b)){const o={...a};for(const k in b)o[k]=deep(a[k],b[k]);return o}return b};
 function backupPage(){
  let snap=null,undo=null;try{snap=localStorage.getItem(SNAP);undo=localStorage.getItem(UNDO)}catch(e){}
  $("app").innerHTML=`<h2>💾 Backup & Restore</h2><div class="card">Download all sections and modules as JSON. Photos and videos in the Studio are not stored, so export them there.<br><button id="bk">Download Backup</button>${snap?'<button id="sn">Download pre-upgrade copy</button>':""}</div>
@@ -365,7 +466,7 @@ function backupPage(){
   const next=normalise(JSON.parse(JSON.stringify(data))),src=normalise(r);
   Object.keys(ALL).forEach(k=>{if(!Array.isArray(r[k]))return;
    if(mode==="replace")next[k]=src[k];else{const ids=new Set(next[k].map(a=>a.id));next[k].push(...src[k].filter(a=>!ids.has(a.id)))}});
-  next._x=mode==="replace"?{...next._x,...src._x}:{...src._x,...next._x};
+  next._x=mode==="replace"?{...next._x,...src._x}:deep(src._x,next._x);
   try{localStorage.setItem(UNDO,JSON.stringify(data))}catch(e){return alert("Not enough storage to keep a safety copy. Restore cancelled.")}
   const old=data;data=next;if(save()){alert("Backup restored.");go("")}else data=old;
  };
@@ -523,8 +624,654 @@ function video(box){
  document.addEventListener("visibilitychange",vis);cleanup.push(()=>document.removeEventListener("visibilitychange",vis));
 }
 
+/* ---------- new 12 sections ---------- */
+let unlocked=false;
+const hidden=k=>k==="records"&&data._x.pin&&!unlocked;
+const iso=(s,n)=>{const d=new Date(s+"T12:00");d.setDate(d.getDate()+n);return day(d)};
+const left=d=>Math.round((new Date(d+"T12:00")-new Date(day()+"T12:00"))/864e5);
+const when=d=>{const n=left(d);return n===0?"ഇന്ന്":n>0?n+" ദിവസം ബാക്കി":-n+" ദിവസം കഴിഞ്ഞു"};
+const sum=(l,f)=>l.reduce((s,a)=>s+f(a),0);
+const bar=(p,c)=>`<div class="bar"><i style="width:${Math.min(100,p||0)}%${c?";background:"+c:""}"></i></div>`;
+const MOODS=["","😀","🙂","😐","😔","😫"],WEEK=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const PSC=["Kerala history & renaissance","Kerala geography","Indian history & freedom struggle","Indian geography","Constitution","Economy","General science","IT & cyber basics","Current affairs","Simple arithmetic","Mental ability","English","Malayalam"];
+/* field: [key, label, type or options] */
+const FIELDS={
+tasks:[["pri","Priority",["🟡 Medium","🔴 High","🟢 Low"]],["date","Due date","date"],["rep","Repeat",["No repeat","Daily","Weekly"]],["subs","Sub-tasks (ഒരു വരിയിൽ ഒന്ന്)","area"]],
+notes:[["color","Colour",["Blue","Green","Yellow","Pink","Purple"]],["tags","Tags (comma)","text"],["img","Photo","file"]],
+calendar:[["date","Date","date"],["time","Time","time"],["kind","Type",["Event","Birthday","Festival"]]],
+habits:[],
+study:[["kind","Type",["Study","Exam","Timetable"]],["subject","Subject","text"],["date","Date (study / exam)","date"],["wd","Day (timetable)",WEEK],["time","Time","time"]],
+goals:[["date","Deadline","date"],["subs","Steps (ഒരു വരിയിൽ ഒന്ന്)","area"],["img","Vision photo","file"]],
+expenses:[["amt","Amount ₹","number"],["cat","Category",["Food","Travel","Bills","Study","Health","Shopping","Other"]],["date","Date","date"]],
+routine:[["time","Time","time"]],
+ideas:[["stage","Stage",["Idea","Working","Done"]],["subs","Project steps (ഒരു വരിയിൽ ഒന്ന്)","area"]],
+shopping:[["qty","Quantity","number"],["price","Price each ₹","number"],["cat","Category",["Grocery","Vegetables","Household","Personal","Other"]]],
+records:[["cat","Category",["Document","Bill","Certificate","Vehicle","Insurance","Other"]],["date","Expiry date","date"],["img","Document photo","file"]],
+journal:[["date","Date","date"],["mood","Mood",MOODS],["img","Photo","file"]]};
+const ABOUT={tasks:"ചെയ്യാനുള്ള കാര്യങ്ങൾ",notes:"കുറിപ്പുകൾ",calendar:"പരിപാടികളും പിറന്നാളുകളും",habits:"ദിവസവും ശീലങ്ങൾ",study:"പഠന പദ്ധതി",goals:"ലക്ഷ്യങ്ങളും സ്വപ്നങ്ങളും",expenses:"ചെലവുകൾ",routine:"ദിനചര്യ",ideas:"ആശയങ്ങളും projects-ഉം",shopping:"വാങ്ങാനുള്ളവ",records:"പ്രധാന രേഖകൾ",journal:"ഡയറിയും ഓർമ്മകളും"};
+const shrink=f=>new Promise((res,rej)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,700/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k||1;c.height=i.height*k||1;c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",.6))};i.onerror=rej;i.src=u});
+const safeImg=s=>/^data:image\/(jpeg|png|webp);base64,[\w+\/=]+$/.test(s||"")?s:"";
+async function hash(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("jarvis:"+s));return[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,"0")).join("")}
+
+function lockScreen(){
+ $("tool").innerHTML=`<div class="card">🔒 PIN നൽകുക<input type="password" inputmode="numeric" id="pin"><button id="op">Unlock</button><button id="fg" class="ghost">PIN മറന്നു</button></div>`;
+ $("op").onclick=async()=>{if(await hash($("pin").value)===data._x.pin){unlocked=true;go("records")}else alert("തെറ്റായ PIN")};
+ $("fg").onclick=()=>{if(prompt("PIN നീക്കാൻ RESET എന്ന് type ചെയ്യുക (രേഖകൾ മായില്ല)")==="RESET"){delete data._x.pin;save();go("records")}};
+}
+function pro(k){
+ if(hidden(k))return lockScreen();
+ const top=$("tool"),wrap=$("list");
+ let editing=null,q="",filter="All",pick="",month=new Date();month.setDate(1);
+ top.innerHTML=`<small>${ABOUT[k]}</small><div id="head"></div><div id="extra"></div>`;
+ wrap.innerHTML=`<button id="new" style="width:100%">➕ പുതിയത് ചേർക്കുക</button><div class="card" id="form" hidden>
+ <input id="f_title" placeholder="${k==="expenses"?"എന്തിന്?":k==="shopping"?"സാധനം":"Title"}"><textarea id="f_detail" rows="${k==="journal"||k==="notes"?5:2}" placeholder="Details"></textarea>
+ ${k==="notes"||k==="journal"?'<button class="ghost" id="mic">🎙 മലയാളം</button><button class="ghost" id="micE">🎙 English</button>':""}
+ ${FIELDS[k].map(([f,l,t])=>`<label><small>${l}</small>${Array.isArray(t)?`<select id="f_${f}">${t.map(o=>`<option>${o}</option>`).join("")}</select>`:t==="area"?`<textarea id="f_${f}" rows="3"></textarea>`:`<input id="f_${f}" type="${t}"${t==="file"?' accept="image/*"':""}${t==="number"?' inputmode="decimal" min="0"':""}>`}</label>`).join("")}
+ <button id="ok">Save</button><button class="ghost" id="no">Cancel</button></div>
+ <input id="sq" placeholder="🔎 Search"><div id="chips"></div><div id="entries"></div>`;
+ const change=fn=>{const before=JSON.stringify(data);fn();const ok=save();if(!ok)data=JSON.parse(before);draw();return ok};
+ const open_=a=>{editing=a?a.id:null;$("form").hidden=false;$("f_title").value=a?.title||"";$("f_detail").value=a?.detail||"";
+  FIELDS[k].forEach(([f,,t])=>{const e=$("f_"+f);if(t==="file")e.value="";else if(f==="subs")e.value=(a?.subs||[]).map(s=>s.t).join("\n");else if(Array.isArray(t))e.value=a?.[f]??t[0];else e.value=a?.[f]??(f==="date"&&!a?pick||(k==="expenses"||k==="journal"?day():""):"")});
+  $("form").scrollIntoView()};
+ $("new").onclick=()=>open_();
+ $("no").onclick=()=>$("form").hidden=true;
+ $("sq").oninput=e=>{q=e.target.value.toLowerCase();draw()};
+ ["mic","micE"].forEach(id=>{if($(id))$(id).onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return alert("ഈ browser-ൽ voice typing ഇല്ല");const r=new R();r.lang=id==="mic"?"ml-IN":"en-IN";r.onresult=e=>{const t=$("f_detail");if(t)t.value+=(t.value?" ":"")+e.results[0][0].transcript};r.onerror=e=>alert("Voice error: "+e.error);r.start();cleanup.push(()=>r.abort())}});
+ $("ok").onclick=async()=>{
+  const title=$("f_title").value.trim();if(!title)return alert("Title നൽകുക");
+  const id=editing,old=data[k].find(a=>a.id===id),o={title,detail:$("f_detail").value.trim()};
+  for(const [f,,t] of FIELDS[k]){const e=$("f_"+f);
+   if(t==="file"){if(e.files[0]){try{o.img=await shrink(e.files[0])}catch(err){return alert("Photo തുറക്കാൻ കഴിഞ്ഞില്ല")}}}
+   else if(f==="subs")o.subs=e.value.split("\n").map(s=>s.trim()).filter(Boolean).map(s=>({t:s,d:!!old?.subs?.find(v=>v.t===s)?.d}));
+   else o[f]=e.value}
+  if(change(()=>{const a=data[k].find(v=>v.id===id);if(a)Object.assign(a,o);else data[k].push({id:uid(),done:false,created:day(),...o})})){$("form").hidden=true;editing=null}
+ };
+
+ /* one entry card */
+ function item(a,box){
+  const d=document.createElement("div"),t=day();d.className="entry";
+  let head=`<strong>${a.done&&k!=="routine"?"✓ ":""}${a.pin?"📌 ":""}${esc(a.title)}</strong>`,meta=[a.date,a.time],extra="";
+  if(k==="tasks"){meta=[a.pri||"🟡 Medium",a.date&&a.date+" ("+(a.done?"done":when(a.date))+")",a.rep&&a.rep!=="No repeat"&&"🔁 "+a.rep];if(!a.done&&a.date&&a.date<t)d.style.borderColor="#f66"}
+  if(k==="notes"){d.style.borderLeft="6px solid "+({Green:"#3c9",Yellow:"#ec5",Pink:"#f7a",Purple:"#a8f"}[a.color]||"#39f");meta=[a.created,a.tags&&"🏷 "+a.tags]}
+  if(k==="calendar")meta=[a.kind==="Birthday"?"🎂":a.kind==="Festival"?"🎉":"📌",a.date,a.time];
+  if(k==="study")meta=[a.kind||"Study",a.subject,a.kind==="Timetable"?a.wd:a.date,a.time,a.kind==="Exam"&&a.date&&when(a.date)];
+  if(k==="goals"){const p=a.done?100:a.subs?.length?a.subs.filter(s=>s.d).length/a.subs.length*100:0;meta=[a.date&&"Deadline "+a.date+(a.done?"":" ("+when(a.date)+")")];extra=bar(p)+`<small>${Math.round(p)}%</small>`}
+  if(k==="expenses")meta=[a.amt?"₹"+a.amt:"amount ഇല്ല",a.cat,a.date];
+  if(k==="shopping")meta=[a.qty&&"× "+a.qty,a.price&&"₹"+a.price,a.cat];
+  if(k==="records"){meta=[a.cat,a.date&&"Expiry "+a.date+" ("+when(a.date)+")"];if(a.date&&left(a.date)<=30)d.style.borderColor="#f66"}
+  if(k==="ideas")meta=[a.stage||(a.done?"Done":"Idea")];
+  if(k==="journal")meta=[a.mood,a.date||a.created];
+  if(k==="habits"){const h=a.days||[],s=streak(h),now=new Date(),n=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+   meta=["🔥 "+s+" ദിവസം",s>=100?"🏆 100":s>=30?"🥇 30":s>=7?"🥈 7":""];
+   extra=`<div class="cal">${Array.from({length:n},(_,i)=>`<small style="border-radius:5px;padding:2px;background:${h.includes(day(new Date(now.getFullYear(),now.getMonth(),i+1)))?"#0a8f9c":"#081426"}">${i+1}</small>`).join("")}</div>`}
+  d.innerHTML=head+`<br><small>${esc(meta.filter(Boolean).join(" · "))}</small><div style="white-space:pre-wrap">${esc(a.detail)}</div>${safeImg(a.img)?`<img src="${a.img}" alt="" style="max-width:100%;border-radius:8px">`:""}${extra}`;
+  if(a.subs?.length){a.subs.forEach((s,i)=>{const l=document.createElement("label");l.style.display="block";l.innerHTML=`<input type="checkbox" ${s.d?"checked":""}> ${esc(s.t)}`;l.firstChild.onchange=()=>change(()=>data[k].find(v=>v.id===a.id).subs[i].d=!s.d);d.appendChild(l)});
+   if(k==="tasks")d.insertAdjacentHTML("beforeend",bar(a.subs.filter(s=>s.d).length/a.subs.length*100))}
+  const btn=(label,fn,c)=>{const e=document.createElement("button");e.textContent=label;e.className=c??"ghost";e.onclick=fn;d.appendChild(e)};
+  const set=fn=>change(()=>fn(data[k].find(v=>v.id===a.id)));
+  if(k==="habits"||k==="routine"){const h=a.days||[],on=h.includes(t);btn(on?"✔ ഇന്ന് ചെയ്തു":"ഇന്ന് ടിക്ക് ചെയ്യുക",()=>set(v=>v.days=on?h.filter(x=>x!==t):[...h,t]),on?"":"ghost")}
+  else if(k==="ideas"){const st=["Idea","Working","Done"],cur_=st.indexOf(a.stage||(a.done?"Done":"Idea"));if(cur_<2)btn("→ "+st[cur_+1],()=>set(v=>{v.stage=st[cur_+1];v.done=cur_+1===2;v.doneAt=v.done?day():""}),"")}
+  else if(!["notes","journal","expenses","records","calendar"].includes(k))btn(a.done?"Undo":k==="shopping"?"☐ വാങ്ങി":"Done",()=>change(()=>{const v=data[k].find(x=>x.id===a.id);v.done=!v.done;v.doneAt=v.done?day():"";
+    if(v.done&&k==="tasks"&&(v.rep==="Daily"||v.rep==="Weekly")){const step=v.rep==="Daily"?1:7;let nd=iso(v.date||t,step);while(nd<=t)nd=iso(nd,step);
+     data.tasks.push({...v,id:uid(),done:false,date:nd,created:t,subs:(v.subs||[]).map(s=>({t:s.t,d:false}))});v.rep="No repeat"}}),"");
+  if(k==="notes")btn(a.pin?"Unpin":"📌 Pin",()=>set(v=>v.pin=!v.pin));
+  btn("Edit",()=>open_(a));
+  btn("Delete",()=>{if(confirm("Delete this entry?"))change(()=>data[k]=data[k].filter(v=>v.id!==a.id))},"ghost red");
+  box.appendChild(d);
+ }
+
+ /* summary on top of each section */
+ function header(h){
+  const L=data[k],t=day(),mon=t.slice(0,7),put=s=>h.insertAdjacentHTML("beforeend",`<div class="card">${s}</div>`);
+  if(k==="tasks"){const n=L.filter(a=>a.done).length;put(`${n}/${L.length} തീർന്നു${bar(n/L.length*100)}<small>വൈകിയത്: ${L.filter(a=>!a.done&&a.date&&a.date<t).length} · ഇന്ന്: ${L.filter(a=>!a.done&&a.date===t).length}</small>`)}
+  if(k==="calendar"){const y=month.getFullYear(),m=month.getMonth(),n=new Date(y,m+1,0).getDate(),on=(a,d)=>a.date&&(a.date===d||a.kind==="Birthday"&&a.date.slice(5)===d.slice(5));
+   put(`<div class="row"><button data-n="-1">‹</button><b style="text-align:center">${month.toLocaleString("en",{month:"long",year:"numeric"})}</b><button data-n="1">›</button></div><div class="cal">${[..."SMTWTFS"].map(d=>`<small>${d}</small>`).join("")}${"<i></i>".repeat(new Date(y,m,1).getDay())}${Array.from({length:n},(_,i)=>{const d=day(new Date(y,m,i+1));return`<button data-d="${d}" class="${L.some(a=>on(a,d))?"has":"ghost"} ${d===pick?"today":""}" style="${d===t?"color:#ffd54a;font-weight:bold":""}">${i+1}</button>`}).join("")}</div><button id="ics">Calendar file (.ics)</button>`);
+   const up=L.filter(a=>a.date).map(a=>{let d=a.date;if(a.kind==="Birthday"){d=t.slice(0,4)+d.slice(4);if(d<t)d=(+t.slice(0,4)+1)+d.slice(4)}return[d,a.title]}).filter(a=>a[0]>=t).sort().slice(0,5);
+   if(up.length)put("<b>⏳ വരാനിരിക്കുന്നവ</b><br>"+up.map(a=>`${esc(a[1])} — ${when(a[0])}`).join("<br>"));
+   h.querySelectorAll("[data-n]").forEach(e=>e.onclick=()=>{month.setMonth(m+ +e.dataset.n);draw()});
+   h.querySelectorAll("[data-d]").forEach(e=>e.onclick=()=>{pick=pick===e.dataset.d?"":e.dataset.d;draw()});
+   h.querySelector("#ics").onclick=()=>{const x_=s=>String(s||"").replace(/([\\;,])/g,"\\$1").replace(/\r?\n/g,"\\n"),ev=L.filter(a=>a.date);if(!ev.length)return alert("Date ഉള്ള event ആദ്യം ചേർക്കുക");
+    dl(["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//JARVIS//EN",...ev.flatMap(a=>["BEGIN:VEVENT","UID:"+a.id+"@jarvis","DTSTAMP:"+new Date().toISOString().replace(/[-:]|\.\d+/g,""),"DTSTART;VALUE=DATE:"+a.date.replace(/-/g,""),...(a.kind==="Birthday"?["RRULE:FREQ=YEARLY"]:[]),"SUMMARY:"+x_(a.title),"DESCRIPTION:"+x_(a.detail),"END:VEVENT"]),"END:VCALENDAR"].join("\r\n"),"jarvis-events.ics","text/calendar")}}
+  if(k==="habits"&&L.length){const ds=Array.from({length:7},(_,i)=>iso(t,i-6));put("<b>ഈ 7 ദിവസം</b>"+ds.map(d=>{const n=L.filter(a=>a.days?.includes(d)).length;return`<small>${WEEK[new Date(d+"T12:00").getDay()].slice(0,3)} ${n}/${L.length}</small>${bar(n/L.length*100)}`}).join(""))}
+  if(k==="study"){const ex=L.filter(a=>a.kind==="Exam"&&a.date>=t).sort((a,b)=>a.date.localeCompare(b.date));if(ex.length)put("<b>📝 Exam countdown</b><br>"+ex.map(a=>esc(a.title)+" — "+when(a.date)).join("<br>"));
+   const tt=L.filter(a=>a.kind==="Timetable");if(tt.length)put("<b>🗓 Timetable</b><br>"+WEEK.filter(w=>tt.some(a=>a.wd===w)).map(w=>`<small>${w}</small><br>`+tt.filter(a=>a.wd===w).sort((a,b)=>(a.time||"").localeCompare(b.time||"")).map(a=>esc((a.time||"")+" "+a.title)).join("<br>")).join("<br>"))}
+  if(k==="goals"){const p=L.filter(a=>safeImg(a.img));if(p.length)put("<b>🌠 Vision board</b><div class='grid'>"+p.map(a=>`<div><img src="${a.img}" alt="" style="width:100%;height:100px;object-fit:cover;border-radius:8px"><small>${esc(a.title)}</small></div>`).join("")+"</div>")}
+  if(k==="expenses"){const m=L.filter(a=>(a.date||a.created||"").startsWith(mon)),tot=sum(m,a=>+a.amt||0),bud=+data._x.budget||0,cols=["#29d3ff","#ff8a3d","#3c9","#ec5","#f7a","#a8f","#f66"];
+   const by={};m.forEach(a=>by[a.cat||"Other"]=(by[a.cat||"Other"]||0)+(+a.amt||0));let acc=0;const parts=Object.entries(by).filter(e=>e[1]>0);
+   const pie=parts.map(([,v],i)=>`${cols[i%7]} ${acc/tot*100}% ${(acc+=v)/tot*100}%`).join(",");
+   put(`<b>ഈ മാസം ₹${tot}</b>${tot?`<div style="width:150px;height:150px;border-radius:50%;margin:10px auto;background:conic-gradient(${pie})"></div>`+parts.map(([c,v],i)=>`<small style="color:${cols[i%7]}">■ ${esc(c)} ₹${v}</small> `).join(""):""}${bud?bar(tot/bud*100,tot>bud?"#f66":tot>bud*.8?"#ec5":"")+`<small>${tot>bud?"⚠️ Budget കഴിഞ്ഞു":tot>bud*.8?"⚠️ Budget-ന്റെ 80% കഴിഞ്ഞു":"₹"+(bud-tot)+" ബാക്കി"}</small>`:""}<br><button id="bud">Budget വെക്കുക</button><button id="csv">CSV download</button>`);
+   h.querySelector("#bud").onclick=()=>{const v=prompt("ഒരു മാസത്തെ budget ₹",bud||"");if(v!==null)change(()=>data._x.budget=+v||0)};
+   h.querySelector("#csv").onclick=()=>{const c=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};dl("\ufeff"+[["Date","Item","Category","Amount","Details"],...L.map(a=>[a.date||a.created,a.title,a.cat,a.amt,a.detail])].map(r=>r.map(c).join(",")).join("\r\n"),"jarvis-expenses.csv","text/csv")}}
+  if(k==="routine"){const now=new Date().toTimeString().slice(0,5),timed=L.filter(a=>a.time).sort((a,b)=>a.time.localeCompare(b.time)),cur_=timed.filter(a=>a.time<=now).pop(),nx=timed.find(a=>a.time>now),n=L.filter(a=>a.days?.includes(t)).length;
+   put(`⏰ <b>ഇപ്പോൾ:</b> ${cur_?esc(cur_.title):"—"}<br><b>അടുത്തത്:</b> ${nx?esc(nx.time+" "+nx.title):"—"}${bar(n/L.length*100)}<small>ഇന്ന് ${n}/${L.length}</small>`)}
+  if(k==="shopping"){const p=L.filter(a=>!a.done),txt="Shopping list:\n"+p.map(a=>"• "+a.title+(a.qty?" × "+a.qty:"")).join("\n");
+   put(`വാങ്ങാൻ ${p.length} · ഏകദേശം <b>₹${sum(p,a=>(+a.price||0)*(+a.qty||1))}</b><br>${link("WhatsApp-ൽ share","https://wa.me/?text="+encodeURIComponent(txt))}<button id="clr">വാങ്ങിയവ നീക്കുക</button>`);
+   h.querySelector("#clr").onclick=()=>{if(confirm("വാങ്ങിയവ delete ചെയ്യട്ടെ?"))change(()=>data.shopping=data.shopping.filter(a=>!a.done))}}
+  if(k==="records"){const due=L.filter(a=>a.date&&left(a.date)<=30);if(due.length)put("⚠️ <b>Expiry അടുത്തവ</b><br>"+due.map(a=>esc(a.title)+" — "+when(a.date)).join("<br>"));
+   put(`<button id="lk">${data._x.pin?"PIN നീക്കുക":"🔒 PIN വെക്കുക"}</button><br><small>ഇത് screen lock മാത്രം. Data encrypt ചെയ്യുന്നില്ല.</small>`);
+   h.querySelector("#lk").onclick=async()=>{if(data._x.pin){change(()=>delete data._x.pin)}else{const p=prompt("4 അക്ക PIN");if(p===null)return;if(!/^\d{4,8}$/.test(p))return alert("4 മുതൽ 8 വരെ അക്കം നൽകുക");const v=await hash(p);unlocked=true;change(()=>data._x.pin=v)}}}
+  if(k==="journal"){const past=L.filter(a=>a.date&&a.date.slice(5)===t.slice(5)&&a.date<t);if(past.length)put("<b>🕰 ഈ ദിവസം പണ്ട്</b><br>"+past.map(a=>esc(a.date.slice(0,4)+" · "+a.title)).join("<br>"));
+   const y=month.getFullYear(),m=month.getMonth(),n=new Date(y,m+1,0).getDate();
+   put(`<div class="row"><button data-n="-1">‹</button><b style="text-align:center">${month.toLocaleString("en",{month:"long",year:"numeric"})}</b><button data-n="1">›</button></div><div class="cal">${"<i></i>".repeat(new Date(y,m,1).getDay())}${Array.from({length:n},(_,i)=>{const d=day(new Date(y,m,i+1)),a=L.find(v=>v.date===d);return`<button data-d="${d}" class="${a?"has":"ghost"} ${d===pick?"today":""}">${a?.mood||i+1}</button>`}).join("")}</div>`);
+   h.querySelectorAll("[data-n]").forEach(e=>e.onclick=()=>{month.setMonth(m+ +e.dataset.n);draw()});
+   h.querySelectorAll("[data-d]").forEach(e=>e.onclick=()=>{pick=pick===e.dataset.d?"":e.dataset.d;draw()})}
+ }
+ const CHIPS={tasks:["All","Pending","Done","🔴 High"],study:["All","Study","Exam","Timetable"],ideas:["All","Idea","Working","Done"],shopping:["All","Pending","Done"],routine:["All","Morning","Afternoon","Evening","Night"]};
+ function match(a){
+  if(q&&![a.title,a.detail,a.tags,a.subject,a.cat].join(" ").toLowerCase().includes(q))return false;
+  if(pick&&!(a.date===pick||a.kind==="Birthday"&&a.date?.slice(5)===pick.slice(5)))return false;
+  if(filter==="All")return true;
+  if(k==="study")return(a.kind||"Study")===filter;
+  if(k==="ideas")return(a.stage||(a.done?"Done":"Idea"))===filter;
+  if(k==="routine"){const h=a.time?+a.time.slice(0,2):-1;return h>=0&&filter===(h<12?"Morning":h<17?"Afternoon":h<20?"Evening":"Night")}
+  return filter==="Pending"?!a.done:filter==="Done"?a.done:a.pri===filter;
+ }
+ function draw(){
+  const h=$("head");if(!h)return;h.innerHTML="";header(h);
+  $("chips").innerHTML="";(CHIPS[k]||[]).forEach(c=>{const e=document.createElement("button");e.textContent=c;e.className=c===filter?"":"ghost";e.onclick=()=>{filter=c;draw()};$("chips").appendChild(e)});
+  const L=data[k].filter(match),by=f=>L.sort((a,b)=>f(a).localeCompare(f(b)));
+  if(k==="tasks")by(a=>(a.done?"1":"0")+(a.pri?.startsWith("🔴")?"0":a.pri?.startsWith("🟢")?"2":"1")+(a.date||"9999"));
+  else if(k==="notes")by(a=>a.pin?"0":"1");
+  else if(k==="routine")by(a=>a.time||"99");
+  else if(k==="calendar"||k==="records")by(a=>a.date||"9999");
+  else if(k==="expenses"||k==="journal")L.sort((a,b)=>(b.date||b.created||"").localeCompare(a.date||a.created||""));
+  else if(k==="shopping")by(a=>(a.done?"1":"0")+(a.cat||""));
+  const box=$("entries");box.innerHTML=L.length?"":"<small>ഒന്നുമില്ല</small>";L.forEach(a=>item(a,box));
+ }
+ if(k==="study"){checks($("extra"),"psc",PSC);$("extra").insertAdjacentHTML("afterbegin","<h3>PSC syllabus checklist</h3>");timer($("extra"),25,"Focus timer")}
+ draw();
+ if(["study","routine","habits"].includes(k))planUI($("extra"),k);
+}
+
 addEventListener("storage",e=>{if(e.key===KEY){load();go("")}});
-load();go("");
+/* ================= v7 ================= */
+const S=(k,d)=>data._x[k]??d; /* read without creating */
+const T=()=>day();
+const H=(box,h)=>card(box,h);
+const q1=(e,s)=>e.querySelector(s);
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const ringH=(p,c,n,v)=>`<div style="text-align:center;flex:1;min-width:80px"><div style="width:76px;height:76px;margin:6px auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(${c} ${Math.min(100,p)}%,#24334f 0)"><b style="display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:var(--card);color:${c};font-size:14px">${v??p+"%"}</b></div><small>${n}</small></div>`;
+const graph=(vals,labs,c)=>{const m=Math.max(1,...vals),bi=vals.indexOf(Math.max(...vals));return`<div style="display:flex;align-items:flex-end;gap:4px;height:110px;margin-top:8px">${vals.map((v,i)=>`<div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0"><i style="width:65%;height:${v/m*80}%;border-radius:4px;background:${i===bi&&v>0?"#ffb23e":c}"></i><small style="font-size:9px">${labs[i]}</small></div>`).join("")}</div>`};
+const logv=(k,n=1)=>{const L=x("log",{}),d=L[T()]||(L[T()]={});d[k]=(d[k]||0)+n;save()};
+const lastDays=n=>Array.from({length:n},(_,i)=>iso(T(),i-n+1));
+
+/* ---------- day schedule: write one day, copy to others ---------- */
+const DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],EVERY=[0,1,2,3,4,5,6];
+const READY={
+m2:"06:00 എഴുന്നേൽക്കുക|08:00 പ്രഭാതഭക്ഷണം|13:00 ഉച്ചഭക്ഷണം|21:00 നാളത്തെ plan",
+study:"06:00 PSC GK|07:00 Maths|19:00 English|20:00 Current affairs|21:00 Revision",
+m3:"18:00 Assignment|20:00 Notes revision",
+routine:"06:00 Wake up & water|06:30 Exercise|08:00 Breakfast|21:30 Phone away|22:30 Sleep",
+habits:"07:00 Drink water|19:00 Walk|21:00 Read",
+m4:"06:00 PSC 10 questions|20:00 Wrong answers revision",
+m5:"19:30 Language lesson",m6:"19:45 2 minute speaking practice",
+m7:"06:15 ബൈബിൾ വായന|21:45 പ്രാർത്ഥന",
+m11:"06:30 Workout|18:00 Walk",
+m12:"08:00 Breakfast|11:00 Water|13:00 Lunch|17:00 Water & fruit|20:00 Dinner",
+m13:"08:30 Medicine (if prescribed)|21:00 Brush & skin care",
+m15:"07:00 Make bed|18:00 Clear desk|19:00 Laundry check",
+m17:"17:30 Brain game",m20:"18:30 Daily challenge",m23:"21:30 Phone-free time"};
+const plan=()=>S("plan",{});
+const planFor=(mod,wd)=>(plan()[mod]||[]).filter(i=>i.days.includes(wd)).sort((a,b)=>a.time.localeCompare(b.time));
+const doneMap=()=>S("done",{})[T()]||{};
+function tick(id,v){const D=x("done",{});(D[T()]||(D[T()]={}))[id]=v;save()}
+function planUI(box,mod,force){
+ let wd=new Date().getDay();const c=H(box,"");
+ const draw=()=>{const L=planFor(mod,wd),isToday=wd===new Date().getDay(),dm=doneMap();
+  c.innerHTML=`<b>🗓 Day schedule</b><div>${DN.map((d,i)=>`<button class="${i===wd?"":"ghost"}" data-wd="${i}" style="min-height:34px;padding:4px 8px;margin:2px">${d}</button>`).join("")}</div>
+  ${L.map(i=>`<div class="entry row"><input type="checkbox" data-t="${i.id}" ${isToday&&dm[i.id]?"checked":""} ${isToday?"":"disabled"} style="flex:0"><span><b>${esc(i.time)}</b> ${esc(i.t)}</span><button class="ghost" data-e="${i.id}" style="flex:0">✏️</button><button class="ghost red" data-r="${i.id}" style="flex:0">✕</button></div>`).join("")||"<p><small>ഈ ദിവസം ഒന്നുമില്ല</small></p>"}
+  <div class="row"><input type="time" value="07:00" aria-label="Time"><input placeholder="എന്ത് ചെയ്യണം?"></div><button data-add>➕ Add</button>
+  <label><small>ഈ ദിവസത്തെ schedule copy ചെയ്യുക</small></label><button class="ghost" data-c="all">എല്ലാ ദിവസവും</button><button class="ghost" data-c="wk">Mon–Sat</button>${READY[mod]?'<button class="ghost" data-ready>✨ Ready-made plan</button>':""}`;
+  c.querySelectorAll("[data-wd]").forEach(e=>e.onclick=()=>{wd=+e.dataset.wd;draw()});
+  c.querySelectorAll("[data-t]").forEach(e=>e.onchange=()=>tick(e.dataset.t,e.checked));
+  const P=()=>{const p=x("plan",{});return p[mod]||(p[mod]=[])};
+  q1(c,"[data-add]").onclick=()=>{const [tm,tx]=c.querySelectorAll(".row:not(.entry) input");if(!tx.value.trim())return alert("എന്ത് ചെയ്യണം എന്ന് എഴുതുക");P().push({id:uid(),time:tm.value||"07:00",t:tx.value.trim(),days:[wd]});save();draw()};
+  const one=i=>i.days.length>1&&confirm(DN[wd]+" മാത്രം മാറ്റണോ?\nOK = ഈ ദിവസം മാത്രം · Cancel = എല്ലാ ദിവസവും");
+  c.querySelectorAll("[data-e]").forEach(e=>e.onclick=()=>{const i=P().find(v=>v.id===e.dataset.e);const tm=prompt("സമയം (HH:MM)",i.time);if(tm===null)return;if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(tm))return alert("ഉദാ: 07:30");const tx=prompt("കാര്യം",i.t);if(!tx)return;
+   if(one(i)){i.days=i.days.filter(d=>d!==wd);P().push({id:uid(),time:tm,t:tx,days:[wd]})}else{i.time=tm;i.t=tx}save();draw()});
+  c.querySelectorAll("[data-r]").forEach(e=>e.onclick=()=>{const i=P().find(v=>v.id===e.dataset.r);if(!confirm("Delete?"))return;if(one(i))i.days=i.days.filter(d=>d!==wd);else i.days=[];data._x.plan[mod]=P().filter(v=>v.days.length);save();draw()});
+  c.querySelectorAll("[data-c]").forEach(e=>e.onclick=()=>{const to=e.dataset.c==="all"?EVERY:[1,2,3,4,5,6],src=planFor(mod,wd);if(!src.length)return alert("ആദ്യം ഈ ദിവസത്തിൽ ചേർക്കുക");if(!confirm("മറ്റ് ദിവസങ്ങളിലെ schedule ഇത് കൊണ്ട് മാറ്റട്ടെ?"))return;
+   P().forEach(i=>{if(src.includes(i))i.days=[...new Set([...i.days,...to])];else i.days=i.days.filter(d=>!to.includes(d))});data._x.plan[mod]=P().filter(v=>v.days.length);save();draw()});
+  const rd=q1(c,"[data-ready]");if(rd)rd.onclick=()=>{const have=P();READY[mod].split("|").forEach(s=>{const time=s.slice(0,5),t=s.slice(6);if(!have.some(i=>i.time===time&&i.t===t))have.push({id:uid(),time,t,days:[...EVERY]})});save();draw()};
+ };draw();
+}
+
+/* ---------- today screen ---------- */
+function todayPage(){
+ const t=T(),wd=new Date().getDay(),dm=doneMap(),items=Object.keys(plan()).flatMap(m=>planFor(m,wd).map(i=>({...i,m}))).sort((a,b)=>a.time.localeCompare(b.time));
+ $("app").innerHTML=`<h2>🔔 Today</h2><button style="width:100%" onclick="go('')">🏠 Home</button><div id="td"></div>`;
+ const b=$("td"),lg=S("log",{})[t]||{},hl=S("health",{})[t]||{},rem=[];
+ if(!lg.bible)rem.push(["m7","✝️ ഇന്ന് ബൈബിൾ വായിച്ചോ?"]);if(!lg.psc)rem.push(["m4","🧠 ഇന്നത്തെ PSC questions പഠിച്ചോ?"]);if(!lg.xp)rem.push(["m5","🗣️ ഇന്നത്തെ language lesson"]);
+ if(!hl.water)rem.push(["m12","💧 വെള്ളം, ഭക്ഷണം എഴുതുക"]);if(!hl.sleep)rem.push(["m12","😴 ഉറക്കം രേഖപ്പെടുത്തുക"]);if(!lg.sets)rem.push(["m11","🏋️ ഇന്നത്തെ workout"]);if(!data.expenses.some(a=>a.date===t))rem.push(["expenses","💰 ചെലവ് എഴുതിയോ?"]);
+ const due=data.tasks.filter(a=>!a.done&&(!a.date||a.date<=t)),ev=data.calendar.filter(a=>a.date===t||a.kind==="Birthday"&&a.date?.slice(5)===t.slice(5)),ex=data._x.pin?data.records.filter(a=>a.date&&left(a.date)<=30).map(()=>"🔒 ഒരു രേഖ"):data.records.filter(a=>a.date&&left(a.date)<=30).map(a=>a.title);
+ if(ev.length)H(b,"<b>📅 ഇന്ന്</b><br>"+ev.map(a=>esc(a.title)).join("<br>"));
+ if(items.length){const c=H(b,"<b>🗓 Schedule</b>"+items.map(i=>`<label style="display:block;padding:7px"><input type="checkbox" data-t="${i.id}" ${dm[i.id]?"checked":""}> <b>${esc(i.time)}</b> ${ALL[i.m]?.[0]||""} ${esc(i.t)}</label>`).join(""));c.querySelectorAll("[data-t]").forEach(e=>e.onchange=()=>tick(e.dataset.t,e.checked))}
+ else H(b,"<small>Schedule ഇല്ല. Study, Routine തുടങ്ങിയവയിൽ ✨ Ready-made plan അമർത്തിയാൽ ഇവിടെ വരും.</small>");
+ if(due.length)H(b,`<b>✅ ബാക്കിയുള്ള tasks</b><br>${due.slice(0,8).map(a=>esc(a.title)).join("<br>")}<br><button onclick="go('tasks')">Open</button>`);
+ if(ex.length)H(b,`<b>📁 Expiry അടുത്തവ</b><br>${ex.map(esc).join("<br>")}<br><button onclick="go('records')">Open</button>`);
+ if(rem.length){H(b,"<b>ഓർമ്മപ്പെടുത്തൽ</b><br>"+rem.map(([k,s])=>`<button class="ghost" style="display:block;width:100%;text-align:left" onclick="go('${k}')">${s}</button>`).join(""))}
+ const o=H(b,`<label><input type="checkbox" ${S("noToday")?"":"checked"}> App തുറക്കുമ്പോൾ ഇത് കാണിക്കുക</label>`);q1(o,"input").onchange=e=>{data._x.noToday=!e.target.checked;save()};
+}
+
+/* ---------- home: rotating JARVIS circle ---------- */
+const HUES=["#4ade80","#38bdf8","#c084fc","#fbbf24","#fb923c","#a3e635","#818cf8","#2dd4bf"];
+const THEMES={"JARVIS Blue":["#0b1224","#17233f","#5fe0ff"],"Royal Purple":["#160d29","#281a45","#c58cff"],"Emerald":["#08171a","#11292d","#45e6a8"],"Black & Gold":["#0b0b0d","#1b1a17","#f5c451"],"Sunset":["#1a0f0c","#2e1b16","#ff8a4c"],"Rose":["#1c0d18","#311a2b","#ff6fb5"],"Red":["#120809","#261113","#ff4d5a"],"Teal":["#04222b","#0a3743","#2ee6d6"]};
+function theme(){const [b,c,a]=THEMES[S("theme")]||THEMES["JARVIS Blue"],r=document.documentElement.style;r.setProperty("--bg",b);r.setProperty("--card",c);r.setProperty("--ac",a)}
+let wheelRot=0;
+home=function(){
+ const keys=["tasks","study","m4","m7","m11","m12","m5","expenses",...Object.keys(ALL).filter(k=>!["tasks","study","m4","m7","m11","m12","m5","expenses"].includes(k)),"studio"],info=k=>k==="studio"?["🎬","Photo & Video Studio"]:ALL[k],n=keys.length;
+ const pend=data.tasks.filter(a=>!a.done).length;
+ $("app").innerHTML=`<div id="wheel" style="position:relative;width:320px;height:320px;margin:10px auto;touch-action:none;user-select:none"><button id="core" style="position:absolute;left:105px;top:105px;width:110px;height:110px;border-radius:50%;margin:0;background:var(--card);border:3px solid var(--ac);box-shadow:0 0 28px var(--ac);color:var(--ac);font-weight:bold">JARVIS</button>${Array.from({length:8},()=>`<button data-s style="position:absolute;width:68px;height:68px;border-radius:50%;margin:0;padding:2px;background:var(--card);font-size:9px;overflow:hidden;line-height:1.1"></button>`).join("")}</div>
+ <p style="text-align:center"><small>↻ വിരൽ കൊണ്ട് കറക്കുക</small></p>
+ <div class="card">${new Date().toDateString()}<br><small>${pend} pending tasks</small><br><button onclick="go('today')">🔔 Today</button></div>
+ <div class="card" id="hb"><b>🏋️ ഇന്നത്തെ body part</b><br><small>${SPLIT[new Date().getDay()].map(k=>GYM[k][0]).join(" + ")||"Rest day"}</small>${bodySVG()}</div>
+ <input id="find" placeholder="🔎 Search everything"><div id="hits"></div><h3>ALL MODULES</h3><div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">${keys.map((k,i)=>`<button class="tile" data-k="${k}" style="min-height:74px;font-size:10px;padding:4px;border-color:${HUES[i%8]}"><b style="font-size:22px">${info(k)[0]}</b>${esc(info(k)[1])}</button>`).join("")}</div>
+ <h3>COLOUR</h3><select id="th">${Object.keys(THEMES).map(t=>`<option ${S("theme","JARVIS Blue")===t?"selected":""}>${t}</option>`).join("")}</select>`;
+ const w=$("wheel"),slots=[...w.querySelectorAll("[data-s]")],STEP=Math.PI/4;
+ const paint=()=>{const base=Math.floor(wheelRot/STEP),frac=wheelRot-base*STEP;slots.forEach((e,s)=>{const i=((s-base)%n+n)%n,a=s*STEP+frac-Math.PI/2,k=keys[i];e.style.left=126+122*Math.cos(a)+"px";e.style.top=126+122*Math.sin(a)+"px";if(e.dataset.s!==k){e.dataset.s=k;e.style.borderColor=HUES[i%8];e.innerHTML=`<span style="font-size:23px;display:block">${info(k)[0]}</span>${esc(info(k)[1])}`}})};
+ let last=null,moved=0,vel=0,raf;
+ const ang=e=>{const r=w.getBoundingClientRect();return Math.atan2(e.clientY-r.top-160,e.clientX-r.left-160)};
+ w.onpointerdown=e=>{cancelAnimationFrame(raf);last=ang(e);moved=0;vel=0};
+ w.onpointermove=e=>{if(last===null)return;let d=ang(e)-last;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;last+=d;moved+=Math.abs(d);vel=d;wheelRot+=d;if(moved>.08&&!w.hasPointerCapture(e.pointerId))w.setPointerCapture(e.pointerId);paint()};
+ w.onpointerup=w.onpointercancel=()=>{if(last===null)return;last=null;const spin=()=>{if(Math.abs(vel)<.003)return;wheelRot+=vel;vel*=.93;paint();raf=requestAnimationFrame(spin)};if(moved>.08)spin()};
+ slots.forEach(e=>e.onclick=()=>{if(moved<=.08)go(e.dataset.s)});
+ cleanup.push(()=>cancelAnimationFrame(raf));
+ $("core").onclick=()=>go("m1");SPLIT[new Date().getDay()].forEach(k=>$("hb").querySelectorAll(`[data-m="${k}"]`).forEach(e=>e.classList.add("on")));$("hb").onclick=()=>go("m11");$("app").querySelectorAll("[data-k]").forEach(e=>e.onclick=()=>go(e.dataset.k));
+ $("find").oninput=e=>search(e.target.value,$("hits"));$("th").onchange=e=>{data._x.theme=e.target.value;save();theme()};
+ paint();
+};
+
+/* ---------- PSC ---------- */
+const MORE=`കേരളത്തിലെ ജില്ലകളുടെ എണ്ണം?|14|12|13|15
+കേരളത്തിലെ നദികളുടെ എണ്ണം?|44|41|40|48
+കിഴക്കോട്ട് ഒഴുകുന്ന കേരള നദികളുടെ എണ്ണം?|3|2|4|5
+കേരളത്തിന്റെ നെല്ലറ?|പാലക്കാട്|കുട്ടനാട്|തൃശ്ശൂർ|വയനാട്
+കേരളത്തിന്റെ സാംസ്കാരിക തലസ്ഥാനം?|തൃശ്ശൂർ|കോഴിക്കോട്|കോട്ടയം|തിരുവനന്തപുരം
+തേക്കടി വന്യജീവി സങ്കേതം ഏത് ജില്ലയിൽ?|ഇടുക്കി|വയനാട്|പത്തനംതിട്ട|പാലക്കാട്
+മലമ്പുഴ അണക്കെട്ട് ഏത് ജില്ലയിൽ?|പാലക്കാട്|ഇടുക്കി|തൃശ്ശൂർ|മലപ്പുറം
+ബാണാസുര സാഗർ അണക്കെട്ട് ഏത് ജില്ലയിൽ?|വയനാട്|ഇടുക്കി|കണ്ണൂർ|കോഴിക്കോട്
+ഇന്ത്യയുടെ ദേശീയ മൃഗം?|കടുവ|സിംഹം|ആന|മയിൽ
+ഇന്ത്യയുടെ ആദ്യ പ്രധാനമന്ത്രി?|ജവഹർലാൽ നെഹ്‌റു|സർദാർ പട്ടേൽ|രാജേന്ദ്ര പ്രസാദ്|ലാൽ ബഹാദൂർ ശാസ്ത്രി
+ഭരണഘടന നിലവിൽ വന്നത്?|1950 ജനുവരി 26|1947 ഓഗസ്റ്റ് 15|1949 നവംബർ 26|1952 ജനുവരി 26
+ജാലിയൻ വാലാബാഗ് കൂട്ടക്കൊല നടന്ന വർഷം?|1919|1920|1922|1930
+ദണ്ഡി യാത്ര നടന്ന വർഷം?|1930|1920|1942|1928
+ക്വിറ്റ് ഇന്ത്യ പ്രമേയം പാസാക്കിയ വർഷം?|1942|1940|1945|1930
+പ്ലാസി യുദ്ധം നടന്ന വർഷം?|1757|1764|1857|1739
+ഇന്ത്യൻ നാഷണൽ കോൺഗ്രസ് രൂപീകരിച്ച വർഷം?|1885|1857|1905|1906
+ഇന്ത്യയിലെ ഏറ്റവും വലിയ സംസ്ഥാനം (വിസ്തീർണ്ണം)?|രാജസ്ഥാൻ|മധ്യപ്രദേശ്|മഹാരാഷ്ട്ര|ഉത്തർപ്രദേശ്
+ഇന്ത്യയിലെ ഏറ്റവും ചെറിയ സംസ്ഥാനം (വിസ്തീർണ്ണം)?|ഗോവ|സിക്കിം|ത്രിപുര|നാഗാലാൻഡ്
+രക്തം കട്ടപിടിക്കാൻ സഹായിക്കുന്ന ജീവകം?|ജീവകം K|ജീവകം A|ജീവകം C|ജീവകം D
+മനുഷ്യശരീരത്തിലെ ഏറ്റവും വലിയ അവയവം?|ത്വക്ക്|കരൾ|ശ്വാസകോശം|തലച്ചോറ്
+ജലത്തിന്റെ രാസസൂത്രം?|H2O|CO2|O2|NaCl
+പ്രകാശവർഷം എന്തിന്റെ യൂണിറ്റാണ്?|ദൂരം|സമയം|പ്രകാശതീവ്രത|വേഗത
+കമ്പ്യൂട്ടറിന്റെ തലച്ചോറ് എന്നറിയപ്പെടുന്നത്?|CPU|RAM|Hard disk|Monitor
+1 KB എത്ര ബൈറ്റ്?|1024|1000|512|2048`.split("\n").map(l=>{const a=l.split("|");return[...a,...a]}); /* Malayalam only */
+const splitRows=t=>t.split("\n").map(l=>l.replace(/^[\s\d.)-]+(?=\D)/,"").split("|").map(s=>s.trim())).filter(a=>a.length===5&&a.every(Boolean)&&new Set(a.slice(1)).size===4);
+TOOLS.m4=function(b){
+ let lang=S("qlang","ml"),score=0,n=0,mode="new";
+ const c=H(b,`<b>PSC GK & Current Affairs</b><select><option value="ml">മലയാളം</option><option value="en">English</option></select><button class="ghost" data-m="new">പുതിയവ</button><button class="ghost" data-m="wrong">തെറ്റിയവ</button><div></div>`),sel=q1(c,"select"),out=q1(c,"div");sel.value=lang;
+ const all=()=>{const mine=S("myq",[]).map(a=>[...a,...a]);return lang==="ml"?[...mine,...QUIZ,...MORE]:[...mine,...QUIZ]};
+ const next=()=>{const seen=x("seen",[]),wrong=x("wrong",[]),list=all();let left_=list.filter(r=>mode==="wrong"?wrong.includes(r[0]):!seen.includes(r[0]));
+  if(!left_.length){if(mode==="wrong"){out.innerHTML="<p>തെറ്റിയ ചോദ്യങ്ങൾ ഒന്നുമില്ല 🎉</p>";return}
+   out.innerHTML=`<p>എല്ലാം കഴിഞ്ഞു · ${score}/${n}</p><button>പുതിയ round തുടങ്ങുക</button>`;q1(out,"button").onclick=()=>{data._x.seen=[];score=n=0;save();next()};return}
+  const row=rand(left_),q=row.slice(lang==="ml"?0:5,lang==="ml"?5:10),o=q.slice(1).sort(()=>Math.random()-.5);
+  out.innerHTML=`<small>Score ${score}/${n} · ബാക്കി ${left_.length}</small><p><b>${esc(q[0])}</b></p>`;
+  o.forEach((v,i)=>{const e=document.createElement("button");e.textContent="ABCD"[i]+") "+v;e.style.cssText="display:block;width:100%;text-align:left";
+   e.onclick=()=>{n++;const ok=v===q[1];score+=ok;if(!seen.includes(row[0]))seen.push(row[0]);const w=wrong.indexOf(row[0]);if(ok&&w>=0)wrong.splice(w,1);if(!ok&&w<0)wrong.push(row[0]);logv("psc");alert(ok?"ശരി!":"ശരിയുത്തരം: "+q[1]);next()};out.appendChild(e)})};
+ sel.onchange=()=>{lang=data._x.qlang=sel.value;save();next()};c.querySelectorAll("[data-m]").forEach(e=>e.onclick=()=>{mode=e.dataset.m;next()});next();
+ const a=H(b,`<b>➕ പുതിയ ചോദ്യങ്ങൾ paste ചെയ്യുക</b><br><small>ഒരു വരിയിൽ: ചോദ്യം|ശരിയുത്തരം|തെറ്റ്|തെറ്റ്|തെറ്റ്</small><textarea rows="4"></textarea><button>Add</button><button class="ghost">Claude-ന് ഉള്ള request copy ചെയ്യുക</button><br>${link("Daily current affairs (മലയാളം)","https://www.keralapscgk.com")}${link("Kerala PSC","https://www.keralapsc.gov.in")}`),[ad,cp]=a.querySelectorAll("button");
+ ad.onclick=()=>{const rows=splitRows(q1(a,"textarea").value),my=x("myq",[]),have=new Set(all().map(r=>r[0]));const add_=rows.filter(r=>!have.has(r[0])&&(have.add(r[0]),true));my.push(...add_);if(save()){alert(add_.length+" ചോദ്യങ്ങൾ ചേർത്തു");q1(a,"textarea").value="";next()}};
+ cp.onclick=()=>{const p=`Kerala PSC: give me 10 recent current affairs questions in Malayalam, checked against reliable sources (today is ${T()}). One per line, exactly: question|correct answer|wrong|wrong|wrong. No numbering.`;navigator.clipboard.writeText(p).then(()=>alert("Copy ചെയ്തു. Claude-ൽ paste ചെയ്യുക."),()=>prompt("Copy:",p))};
+ planUI(b,"m4");
+};
+
+/* ---------- Bible ---------- */
+TOOLS.m7=function(b){
+ const [ref,name,title,lesson,task,prayer]=LESSONS[dayNum()%LESSONS.length],last=x("bible",["Matthew",1]);
+ const url=(bk,ch,l)=>l==="en"?"https://www.bible.com/bible/1/"+CODES[BOOKS.findIndex(v=>v[0]===bk)]+"."+ch+".KJV":bibleUrl(bk,ch);
+ const r=H(b,`<b>📖 ബൈബിൾ വായിക്കുക</b><select>${BOOKS.map(k=>`<option value="${k[0]}">${k[1]} · ${k[0]}</option>`).join("")}</select><input type="number" min="1" value="${+last[1]||1}" aria-label="Chapter"><button data-l="ml">മലയാളം</button><button data-l="en">English</button><button class="ghost" data-read>✔ ഇന്ന് വായിച്ചു</button><br><small>🔥 ${streak(Object.entries(S("log",{})).filter(e=>e[1].bible).map(e=>e[0]))} ദിവസം</small>`),bk=q1(r,"select"),ch=q1(r,"input");bk.value=last[0];
+ r.querySelectorAll("[data-l]").forEach(e=>e.onclick=()=>{data._x.bible=[bk.value,Math.max(1,+ch.value|0)];save();open(url(...data._x.bible,e.dataset.l),"_blank","noopener")});
+ q1(r,"[data-read]").onclick=()=>{logv("bible");go("m7")};
+ const c=H(b,`<small>ഇന്നത്തെ പാഠം · ${name}</small><h3>${title}</h3><p>${lesson}</p><p><b>ഇന്ന് ചെയ്യാൻ:</b> ${task}</p><p><b>പ്രാർത്ഥന:</b> ${prayer}</p><button>🔊 കേൾക്കുക</button>${link("വേദഭാഗം",url(ref.replace(/ \d.*$/,""),ref.match(/ (\d+)/)[1],"ml"))}`);
+ q1(c,"button").onclick=()=>say([title,lesson,task,prayer].join(". "),"ml-IN");
+ planUI(b,"m7");
+};
+
+/* ---------- language game ---------- */
+const LANGS=[["English","en-IN"],["हिन्दी Hindi","hi-IN"],["தமிழ் Tamil","ta-IN"],["العربية Arabic","ar-SA"],["Deutsch German","de-DE"],["Français French","fr-FR"],["Español Spanish","es-ES"],["日本語 Japanese","ja-JP"]];
+/* meaning|en|hi|ta|ar|de|fr|es|ja ; each word~Malayalam pronunciation */
+const PHR=`നമസ്കാരം|Hello~ഹലോ|नमस्ते~നമസ്തേ|வணக்கம்~വണക്കം|مرحبا~മർഹബ|Hallo~ഹാലോ|Bonjour~ബോൻഷൂർ|Hola~ഓല|こんにちは~കൊന്നിച്ചിവ
+നന്ദി|Thank you~താങ്ക് യൂ|धन्यवाद~ധന്യവാദ്|நன்றி~നൻഡ്രി|شكرا~ശുക്രൻ|Danke~ഡാങ്കെ|Merci~മെർസി|Gracias~ഗ്രാസിയാസ്|ありがとう~അരിഗാതോ
+അതെ|Yes~യെസ്|हाँ~ഹാം|ஆம்~ആം|نعم~നആം|Ja~യാ|Oui~വീ|Sí~സീ|はい~ഹായ്
+അല്ല / ഇല്ല|No~നോ|नहीं~നഹീം|இல்லை~ഇല്ലൈ|لا~ലാ|Nein~നൈൻ|Non~നോൻ|No~നോ|いいえ~ഈയേ
+ക്ഷമിക്കണം|Sorry~സോറി|माफ़ कीजिए~മാഫ് കീജിയേ|மன்னிக்கவும்~മന്നിക്കവും|آسف~ആസിഫ്|Entschuldigung~എൻറ്ഷുൾഡിഗുങ്|Pardon~പാർഡോൻ|Perdón~പെർദോൻ|すみません~സുമിമാസെൻ
+വെള്ളം|Water~വാട്ടർ|पानी~പാനി|தண்ணீர்~തണ്ണീർ|ماء~മാഅ്|Wasser~വാസ്സർ|Eau~ഓ|Agua~അഗ്വ|水~മിസു
+ഭക്ഷണം|Food~ഫുഡ്|खाना~ഖാനാ|உணவு~ഉണവ്|طعام~തആം|Essen~എസ്സൻ|Nourriture~നൂറിത്യൂർ|Comida~കൊമീദ|食べ物~തബേമൊനോ
+വീട്|House~ഹൗസ്|घर~ഘർ|வீடு~വീട്|بيت~ബൈത്ത്|Haus~ഹൗസ്|Maison~മെസോൻ|Casa~കാസ|家~ഇയേ
+സുഹൃത്ത്|Friend~ഫ്രണ്ട്|दोस्त~ദോസ്ത്|நண்பன்~നൻബൻ|صديق~സദീഖ്|Freund~ഫ്രോയിണ്ട്|Ami~അമി|Amigo~അമീഗോ|友達~തൊമൊദാച്ചി
+അമ്മ|Mother~മദർ|माँ~മാം|அம்மா~അമ്മ|أم~ഉമ്മ്|Mutter~മുട്ടർ|Mère~മെർ|Madre~മാദ്രെ|お母さん~ഒകാസാൻ
+അച്ഛൻ|Father~ഫാദർ|पिता~പിതാ|அப்பா~അപ്പ|أب~അബ്|Vater~ഫാറ്റർ|Père~പെർ|Padre~പാദ്രെ|お父さん~ഒതോസാൻ
+പുസ്തകം|Book~ബുക്ക്|किताब~കിതാബ്|புத்தகம்~പുത്തകം|كتاب~കിതാബ്|Buch~ബൂഖ്|Livre~ലീവ്ര്|Libro~ലീബ്രോ|本~ഹോൻ
+ഒന്ന്|One~വൺ|एक~ഏക്|ஒன்று~ഒൻഡ്രു|واحد~വാഹിദ്|Eins~ഐൻസ്|Un~അൻ|Uno~ഊനോ|一~ഇച്ചി
+രണ്ട്|Two~ടൂ|दो~ദോ|இரண்டு~ഇരണ്ട്|اثنان~ഇസ്നാൻ|Zwei~സ്വൈ|Deux~ദൂ|Dos~ദോസ്|二~നി
+മൂന്ന്|Three~ത്രീ|तीन~തീൻ|மூன்று~മൂൻഡ്രു|ثلاثة~സലാസ|Drei~ഡ്രൈ|Trois~ത്വാ|Tres~ത്രേസ്|三~സാൻ
+ഇന്ന്|Today~ടുഡേ|आज~ആജ്|இன்று~ഇൻഡ്രു|اليوم~അൽ യൗം|Heute~ഹോയ്‌റ്റെ|Aujourd'hui~ഓഷൂർദ്വീ|Hoy~ഓയ്|今日~ക്യോ
+നാളെ|Tomorrow~ടുമോറോ|कल~കൽ|நாளை~നാളൈ|غدا~ഗദൻ|Morgen~മോർഗൻ|Demain~ദ്മാൻ|Mañana~മന്യാന|明日~അഷിത
+ശുഭരാത്രി|Good night~ഗുഡ് നൈറ്റ്|शुभ रात्रि~ശുഭ് രാത്രി|இனிய இரவு~ഇനിയ ഇരവ്|تصبح على خير~തുസ്ബിഹ് അലാ ഖൈർ|Gute Nacht~ഗൂട്ടെ നാഹ്റ്റ്|Bonne nuit~ബോൺ ന്വീ|Buenas noches~ബ്വേനാസ് നോച്ചെസ്|おやすみ~ഒയാസുമി`.split("\n").map(l=>l.split("|"));
+TOOLS.m5=function(b){
+ const G=x("game",{lang:0,lv:[]}),wrap=H(b,""),xp=()=>Object.values(S("log",{})).reduce((s,d)=>s+(d.xp||0),0);
+ const words=()=>{const mine=S("mywords",[]).filter(a=>a[3]===G.lang);return[...PHR.map(r=>{const [w,p]=r[G.lang+1].split("~");return[r[0],w,p]}),...mine]};
+ const menu=()=>{const W=words(),lv=G.lv[G.lang]||0,total=Math.ceil(W.length/5);
+  wrap.innerHTML=`<select>${LANGS.map((l,i)=>`<option value="${i}" ${i===G.lang?"selected":""}>${l[0]}</option>`).join("")}</select><div class="row">${ringH(pct(lv,total),"#4ade80","Level",lv+"/"+total)}${ringH(100,"#fbbf24","XP",xp())}${ringH(100,"#fb923c","Streak",streak(Object.entries(S("log",{})).filter(e=>e[1].xp).map(e=>e[0]))+"🔥")}</div>
+  ${Array.from({length:total},(_,i)=>`<button data-lv="${i}" ${i>lv?"disabled":""} style="display:block;margin:8px auto;width:64px;height:64px;border-radius:50%;opacity:${i>lv?.4:1};transform:translateX(${[0,50,0,-50][i%4]}px)">${i<lv?"⭐":i===lv?"▶":"🔒"}</button>`).join("")}<button class="ghost" data-w>📖 വാക്കുകൾ പഠിക്കുക</button>`;
+  q1(wrap,"select").onchange=e=>{G.lang=+e.target.value;save();menu()};
+  wrap.querySelectorAll("[data-lv]").forEach(e=>e.onclick=()=>lesson(+e.dataset.lv));
+  q1(wrap,"[data-w]").onclick=()=>{wrap.innerHTML=`<button class="ghost">← Back</button>`+words().map(a=>`<div class="entry row"><span><b>${esc(a[1])}</b><br><small>${esc(a[2])} · ${esc(a[0])}</small></span><button data-s="${esc(a[1])}" style="flex:0">🔊</button></div>`).join("");q1(wrap,"button").onclick=menu;wrap.querySelectorAll("[data-s]").forEach(e=>e.onclick=()=>say(e.dataset.s,LANGS[G.lang][1]))}};
+ const lesson=l=>{const W=words(),set=W.slice(l*5,l*5+5),queue=[...set].sort(()=>Math.random()-.5);let hearts=3,got=0;
+  const ask=()=>{if(!queue.length){G.lv[G.lang]=Math.max(G.lv[G.lang]||0,l+1);logv("xp",got*10);wrap.innerHTML=`<div class="big">🎉 +${got*10} XP</div><button>Continue</button>`;q1(wrap,"button").onclick=menu;return}
+   if(!hearts){wrap.innerHTML=`<div class="big">💔</div><button>വീണ്ടും ശ്രമിക്കുക</button><button class="ghost">Back</button>`;const [r,k]=wrap.querySelectorAll("button");r.onclick=()=>lesson(l);k.onclick=menu;return}
+   const a=queue.shift(),rev=Math.random()<.5,key=rev?0:1,opts=[a,...W.filter(v=>v[key]!==a[key]).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);
+   wrap.innerHTML=`<div>${"❤️".repeat(hearts)}</div><div class="big">${esc(a[rev?1:0])}</div>${rev?`<small>${esc(a[2])}</small> <button class="ghost" data-s>🔊</button>`:""}`;
+   if(rev)q1(wrap,"[data-s]").onclick=()=>say(a[1],LANGS[G.lang][1]);
+   opts.forEach(o=>{const e=document.createElement("button");e.style.cssText="display:block;width:100%";e.textContent=rev?o[0]:o[1]+" ("+o[2]+")";e.onclick=()=>{if(o[key]===a[key]){got++}else{hearts--;queue.push(a);alert("❌ "+a[1]+" ("+a[2]+") = "+a[0])}ask()};wrap.appendChild(e)})};ask()};
+ menu();
+ const m=H(b,`<b>സ്വന്തം വാക്ക് ചേർക്കുക</b><input placeholder="വാക്ക്"><input placeholder="ഉച്ചാരണം"><input placeholder="മലയാളം അർത്ഥം"><button>Add</button>`);
+ q1(m,"button").onclick=()=>{const [w,p,mean]=[...m.querySelectorAll("input")].map(e=>e.value.trim());if(!w||!mean)return alert("വാക്കും അർത്ഥവും നൽകുക");x("mywords",[]).push([mean,w,p,G.lang]);save();go("m5")};
+ H(b,link("Duolingo","https://www.duolingo.com"));planUI(b,"m5");
+};
+
+/* ---------- health dashboard: food, water, sleep, stress ---------- */
+/* name|kcal|carbs|protein|fat : rough values per serving */
+const FOODS=`ചോറ് 1 കപ്പ്|200|45|4|0
+കുത്തരി കഞ്ഞി 1 bowl|150|32|3|0
+ദോശ 1|130|22|3|3
+ഇഡ്ഡലി 1|60|12|2|0
+അപ്പം 1|120|23|2|2
+പുട്ട് 1 കഷണം|180|36|4|2
+ചപ്പാത്തി 1|100|18|3|2
+പൊറോട്ട 1|260|36|5|11
+ഉപ്പുമാവ് 1 bowl|220|35|5|7
+കടല കറി 1 കപ്പ്|210|28|10|7
+പയർ / പരിപ്പ് കറി 1 കപ്പ്|180|25|11|4
+സാമ്പാർ 1 കപ്പ്|110|17|5|3
+അവിയൽ 1 കപ്പ്|170|14|4|11
+തോരൻ 1/2 കപ്പ്|100|9|3|6
+മീൻ കറി 1 കഷണം|160|4|18|8
+മീൻ വറുത്തത് 1|200|4|20|11
+ചിക്കൻ കറി 1 കപ്പ്|260|6|24|16
+ബീഫ് 1 കപ്പ്|320|6|28|20
+മുട്ട 1|75|1|6|5
+പാൽ 1 ഗ്ലാസ്|150|12|8|8
+തൈര് 1 കപ്പ്|100|7|6|5
+ചായ പാൽ, പഞ്ചസാര|90|13|2|3
+കാപ്പി പാൽ, പഞ്ചസാര|90|13|2|3
+പഴം 1|105|27|1|0
+ആപ്പിൾ 1|95|25|0|0
+ബിരിയാണി 1 plate|600|75|28|20
+പഴംപൊരി 1|170|27|2|6
+പരിപ്പുവട 1|140|14|5|7
+ബിസ്കറ്റ് 2|100|15|1|4
+നട്സ് 1 പിടി|170|6|5|15`.split("\n").map(l=>l.split("|"));
+const hd=(d=T())=>S("health",{})[d]||{};
+const hSet=d=>{const H_=x("health",{});return H_[d]||(H_[d]={})};
+const hhmm=m=>(m/60|0)+"h "+(m%60)+"m";
+function score(d){const h=hd(d),p=[];
+ if(h.sleep)p.push(["urakkam",Math.max(0,1-Math.abs(h.sleep.mins-480)/300),"ഉറക്കം"]);
+ if(h.water!=null)p.push(["w",Math.min(1,h.water/(+S("wgoal",2000))),"വെള്ളം"]);
+ if(h.stress)p.push(["s",(5-h.stress)/4,"stress"]);
+ if(h.act!=null)p.push(["a",Math.min(1,h.act/30),"activity"]);
+ return p.length<2?null:{v:Math.round(p.reduce((s,a)=>s+a[1],0)/p.length*100),low:p.sort((a,b)=>a[1]-b[1])[0][2]}}
+function report(box,n,title){const ds=lastDays(n),sc=ds.map(d=>score(d)),have=ds.map((d,i)=>[d,sc[i]]).filter(a=>a[1]).sort((a,b)=>b[1].v-a[1].v),sl=ds.map(d=>hd(d).sleep?.mins||0).filter(Boolean);
+ H(box,`<b>${title}</b>${graph(sc.map(s=>s?.v||0),ds.map((d,i)=>n<8?DN[new Date(d+"T12:00").getDay()]:i%5?"":+d.slice(8)),"#38bdf8")}<small>ശരാശരി ഉറക്കം: ${sl.length?hhmm(Math.round(sl.reduce((a,b)=>a+b,0)/sl.length)):"—"}</small>${have.length>1?`<p>🌟 നല്ല ദിവസം: <b>${have[0][0]}</b> (${have[0][1].v})<br>⚠️ പ്രയാസപ്പെട്ട ദിവസം: <b>${have.at(-1)[0]}</b> (${have.at(-1)[1].v}) · കുറഞ്ഞത്: ${have.at(-1)[1].low}</p>`:"<p><small>2 ദിവസത്തെ വിവരം വന്നാൽ നല്ല / പ്രയാസപ്പെട്ട ദിവസം കാണിക്കും</small></p>"}`)}
+function health(b){
+ const t=T(),h=hd(t),food=h.food||[],sm=i=>food.reduce((s,f)=>s+f[i]*f[5],0),kc=Math.round(sm(1)),mac=[4*sm(2),4*sm(3),9*sm(4)],mt=mac[0]+mac[1]+mac[2],wg=+S("wgoal",2000),water=h.water??(S("water",{})[t]||0)*250,bed=S("bed");
+ H(b,`<b>🍽 ${kc} kcal</b> <small>(ഏകദേശം)</small><div class="row">${ringH(pct(mac[0],mt),"#4ade80","Carbs "+Math.round(sm(2))+"g")}${ringH(pct(mac[1],mt),"#c084fc","Protein "+Math.round(sm(3))+"g")}${ringH(pct(mac[2],mt),"#fb923c","Fat "+Math.round(sm(4))+"g")}</div>
+ <div class="row"><select id="fs">${FOODS.map((f,i)=>`<option value="${i}">${f[0]}</option>`).join("")}</select><input id="fq" type="number" value="1" min="0.5" step="0.5" style="flex:0 0 70px"></div><button id="fa">➕ കഴിച്ചു</button><button class="ghost" id="fc">മറ്റൊന്ന്</button>${food.map((f,i)=>`<div class="row"><small>${esc(f[0])} × ${f[5]} · ${Math.round(f[1]*f[5])} kcal</small><button class="ghost" data-fd="${i}" style="flex:0">✕</button></div>`).join("")}`);
+ H(b,`💧 <b>${water} ml</b> / ${wg} ml${bar(water/wg*100)}<button data-wa="250">+250</button><button data-wa="500">+500</button><button class="ghost" data-wa="-250">−250</button><button class="ghost" id="wg">Goal</button>`);
+ H(b,`😴 <b>${h.sleep?hhmm(h.sleep.mins):"—"}</b> ${h.sleep?.q||""}<br>${bed?`<small>${new Date(bed).toLocaleTimeString()}-ന് ഉറങ്ങാൻ പോയി</small><br><button id="wk">☀️ എഴുന്നേറ്റു</button><button class="ghost" id="bx">Cancel</button>`:'<button id="sl">🌙 ഉറങ്ങാൻ പോകുന്നു</button>'}<br><small>മറന്നോ? സമയം നൽകുക</small><div class="row"><input type="time" id="t1" aria-label="Bed time"><input type="time" id="t2" aria-label="Wake time"><button id="ms">Save</button></div>`);
+ H(b,`😌 Stress (1 കുറവ് – 5 കൂടുതൽ)<br>${[1,2,3,4,5].map(v=>`<button class="${h.stress===v?"":"ghost"}" data-st="${v}">${v}</button>`).join("")}<br>🚶 Activity മിനിറ്റ്<input type="number" id="ac" value="${h.act??""}">⚖️ Weight kg (വേണമെങ്കിൽ)<input type="number" id="wt" step="0.1" value="${h.wt??""}">`);
+ const up=fn=>{const o=hSet(t);fn(o);save();go("m12")};
+ const addF=f=>up(o=>(o.food||(o.food=[])).push(f));
+ $("fa").onclick=()=>{const f=FOODS[$("fs").value];addF([f[0],+f[1],+f[2],+f[3],+f[4],+$("fq").value||1])};
+ $("fc").onclick=()=>{const n=prompt("ഭക്ഷണം");if(!n)return;const k=+prompt("ഏകദേശ kcal (അറിയില്ലെങ്കിൽ 0)","0")||0;addF([n,k,0,0,0,1])};
+ b.querySelectorAll("[data-fd]").forEach(e=>e.onclick=()=>up(o=>o.food.splice(+e.dataset.fd,1)));
+ b.querySelectorAll("[data-wa]").forEach(e=>e.onclick=()=>up(o=>o.water=Math.max(0,water+ +e.dataset.wa)));
+ $("wg").onclick=()=>{const v=+prompt("ഒരു ദിവസത്തെ വെള്ളം ml",wg);if(v>0){data._x.wgoal=v;save();go("m12")}};
+ const wake=mins=>{const q=prompt("ഉറക്കം എങ്ങനെ? 1=😀 2=🙂 3=😐 4=😫","2");hSet(t).sleep={mins,q:["😀","🙂","😐","😫"][q-1]||""};delete data._x.bed;save();go("m12")};
+ if($("sl"))$("sl").onclick=()=>{data._x.bed=Date.now();save();go("m12")};
+ if($("wk"))$("wk").onclick=()=>{const m=Math.round((Date.now()-bed)/6e4);if(m>1200){alert("20 മണിക്കൂറിൽ കൂടുതൽ ആയി. സമയം താഴെ നൽകുക.");delete data._x.bed;save();return go("m12")}wake(m)};
+ if($("bx"))$("bx").onclick=()=>{delete data._x.bed;save();go("m12")};
+ $("ms").onclick=()=>{const a=$("t1").value,z=$("t2").value;if(!a||!z)return alert("രണ്ട് സമയവും നൽകുക");const m=s=>+s.slice(0,2)*60+ +s.slice(3);wake((m(z)-m(a)+1440)%1440)};
+ b.querySelectorAll("[data-st]").forEach(e=>e.onclick=()=>up(o=>o.stress=+e.dataset.st));
+ ["ac","wt"].forEach(id=>$(id).onchange=e=>up(o=>o[id==="ac"?"act":"wt"]=e.target.value===""?undefined:+e.target.value));
+ report(b,7,"ഈ ആഴ്ച");report(b,30,"ഈ മാസം (30 ദിവസം)");
+ H(b,"<small>ഇത് medical ഉപദേശമല്ല. Calories ഏകദേശ കണക്കാണ്.</small>");
+}
+TOOLS.m12=b=>{health(b);planUI(b,"m12")};
+
+/* ---------- gym: pictures + coach ---------- */
+/* two stick-figure poses per movement; animation switches between them */
+const POSE={
+push:["M20 62L62 50L84 62M62 50L60 72","M20 70L62 66L84 66M62 66L50 74"],
+bench:["M20 60L70 60L85 74M35 60L35 44","M20 60L70 60L85 74M35 60L35 26"],
+pull:["M50 30L50 62L40 85M50 62L60 85M50 36L34 10M50 36L66 10","M50 30L50 62L40 85M50 62L60 85M50 36L30 40L34 24M50 36L70 40L66 24"],
+press:["M50 30L50 62L40 88M50 62L60 88M50 36L32 40L32 24M50 36L68 40L68 24","M50 30L50 62L40 88M50 62L60 88M50 36L40 8M50 36L60 8"],
+raise:["M50 30L50 62L40 88M50 62L60 88M50 36L40 62M50 36L60 62","M50 30L50 62L40 88M50 62L60 88M50 36L18 36M50 36L82 36"],
+curl:["M50 30L50 62L40 88M50 62L60 88M50 36L52 52L54 68","M50 30L50 62L40 88M50 62L60 88M50 36L52 52L68 40"],
+squat:["M50 30L50 58L50 74L50 90M50 38L68 40","M46 46L36 70L60 72L52 90M43 52L66 52"],
+hinge:["M52 30L50 58L50 90M52 36L54 62","M74 46L40 56L48 90M68 48L68 72"],
+crunch:["M22 74L54 74L70 56L84 74M30 74L40 62","M34 56L54 74L70 56L84 74M38 60L50 52"],
+plank:["M22 58L60 66L86 74M28 59L28 76L40 76","M22 60L60 70L86 74M28 61L28 76L40 76"],
+bridge:["M22 74L50 76L68 56L74 76","M22 74L50 54L70 54L74 76"],
+calf:["M50 30L50 62L50 90L60 90M50 36L60 58","M50 24L50 56L52 82L60 90M50 30L60 52"]};
+const movement=n=>/push-up/i.test(n)?"push":/bench press|incline|fly|pec/i.test(n)?"bench":/pulldown|row|face pull/i.test(n)?"pull":/shoulder press|overhead/i.test(n)?"press":/lateral|rear delt/i.test(n)?"raise":/curl|pushdown/i.test(n)&&!/leg curl/i.test(n)?"curl":/calf/i.test(n)?"calf":/plank|dead bug|farmer/i.test(n)?"plank":/crunch|leg raise/i.test(n)?"crunch":/bridge|thrust/i.test(n)?"bridge":/deadlift|extension/i.test(n)&&!/leg ext/i.test(n)?"hinge":"squat";
+function figure(name){const [a,z]=POSE[movement(name)],head=d=>d.match(/M([\d.]+) ([\d.]+)/).slice(1).map(Number),[x1,y1]=head(a),[x2,y2]=head(z),an=(at,v,w)=>`<animate attributeName="${at}" values="${v};${w};${v}" dur="2s" repeatCount="indefinite"/>`,off=(px,py)=>[px<40?px-8:px,px<40?py-3:py-9];const [h1,k1]=off(x1,y1),[h2,k2]=off(x2,y2);
+ return`<svg viewBox="0 0 100 96" style="width:130px;display:block;margin:auto" role="img" aria-label="${esc(name)}"><g fill="none" stroke="var(--ac)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="${a}">${an("d",a,z)}</path><circle r="7" cx="${h1}" cy="${k1}">${an("cx",h1,h2)}${an("cy",k1,k2)}</circle></g><path d="M8 93H92" stroke="#6b7c9c"/></svg>`}
+function coach(box,keys){
+ const L=keys.flatMap(k=>GYM[k][1].map(e=>e.split("|")));let i=0,set=1,id;
+ const lvl=(S("gym",{}).level||1)>1?2:1;
+ const draw=()=>{clearInterval(id);if(i>=L.length){box.innerHTML='<div class="big">🎉 Workout തീർന്നു!</div>';return}
+  const [n,a,z,rest,tip]=L[i],sr=lvl>1?z:a,sets=parseInt(sr),reps=sr.split("×")[1];
+  box.innerHTML=`<div class="card" style="text-align:center"><small>${i+1}/${L.length}</small><h3>${n}</h3>${figure(n)}<div class="big">Set ${set}/${sets} · ${reps} reps</div><p>🗣️ ${tip}</p><button data-d>✔ Done</button><button class="ghost" data-v>🔊</button><button class="ghost" data-k>Skip</button></div>`;
+  q1(box,"[data-v]").onclick=()=>say(tip,"ml-IN");q1(box,"[data-k]").onclick=()=>{i++;set=1;draw()};
+  q1(box,"[data-d]").onclick=()=>{logv("sets");if(set<sets)set++;else{i++;set=1}if(i>=L.length)return draw();const end=Date.now()+parseInt(rest)*1000;box.innerHTML='<div class="card" style="text-align:center">Rest<div class="big"></div><button>അടുത്ത set ➜</button></div>';q1(box,"button").onclick=draw;const f=()=>{const r=Math.max(0,Math.round((end-Date.now())/1000));const o=q1(box,".big");if(o)o.textContent=r+"s";if(!r){navigator.vibrate?.(500);draw()}};f();timers.push(id=setInterval(f,500))}};
+ draw();box.scrollIntoView();
+}
+const baseGym=TOOLS.m11;
+TOOLS.m11=function(b){
+ baseGym(b);const today=SPLIT[new Date().getDay()],c=b.firstElementChild,ex=q1(c,"#ex");
+ const co=document.createElement("div");co.id="coach";
+ if(today.length){const g=document.createElement("button");g.textContent="🏋️ Coach mode തുടങ്ങുക";g.style.width="100%";g.onclick=()=>coach(co,today);q1(c,"p").after(g,co);today.forEach(k=>c.querySelectorAll(`[data-m="${k}"]`).forEach(e=>e.classList.add("on")))}
+ new MutationObserver(()=>ex.querySelectorAll(".entry:not([data-f])").forEach(e=>{e.dataset.f=1;e.insertAdjacentHTML("afterbegin",figure(q1(e,"b").textContent))})).observe(ex,{childList:true,subtree:true});
+ planUI(b,"m11");
+};
+
+/* ---------- decision score cards ---------- */
+const FAC=["ചെലവ് (കുറഞ്ഞാൽ കൂടുതൽ mark)","ഗുണം","സമയം","ഇഷ്ടം"];
+TOOLS.m19=function(b){
+ const c=H(b,`<input placeholder="എന്ത് തീരുമാനം? (ഉദാ: ഏത് phone?)"><button>➕ Add</button>`),D=x("dec",[]);
+ q1(c,"button").onclick=()=>{const v=q1(c,"input").value.trim();if(!v)return alert("ചോദ്യം എഴുതുക");D.unshift({id:uid(),q:v,o:[]});save();go("m19")};
+ D.forEach(d=>{const total=o=>Math.round(o.s.reduce((s,v)=>s+v,0)/40*100),best=[...d.o].sort((a,z)=>total(z)-total(a));
+  const k=H(b,`<b>${esc(d.q)}</b>${best.map((o,i)=>`<div class="entry">${i===0&&best.length>1?"🏆 ":""}<b>${esc(o.n)}</b><span style="float:right;color:${HUES[i%8]}">${total(o)}%</span>${bar(total(o),HUES[i%8])}<small>${FAC.map((f,j)=>f.split(" ")[0]+" "+o.s[j]).join(" · ")}</small></div>`).join("")}
+  <details><summary>+ Option</summary><input placeholder="Option പേര്">${FAC.map(f=>`<label><small>${f}</small><input type="range" min="1" max="10" value="5" oninput="this.previousElementSibling.dataset.v=this.value"></label>`).join("")}<button data-a>Save option</button></details><button class="ghost red" data-x>Delete</button>`);
+  q1(k,"[data-a]").onclick=()=>{const n=q1(k,"details input").value.trim();if(!n)return alert("പേര് എഴുതുക");d.o.push({n,s:[...k.querySelectorAll("input[type=range]")].map(e=>+e.value)});save();go("m19")};
+  q1(k,"[data-x]").onclick=()=>{if(confirm("Delete?")){data._x.dec=D.filter(v=>v!==d);save();go("m19")}}});
+};
+
+/* ---------- progress dashboard ---------- */
+const points=d=>{const L=S("log",{})[d]||{},done=Object.values(S("done",{})[d]||{}).filter(Boolean).length;
+ const study=(L.psc||0)/5+(L.xp?1:0)+(L.bible?1:0),fit=(L.sets||0)/4,sleep=hd(d).sleep?1:0,habits=data.habits.filter(a=>a.days?.includes(d)).length+data.routine.filter(a=>a.days?.includes(d)).length,tasks=data.tasks.filter(a=>a.doneAt===d).length;
+ return{all:done+study+fit+sleep+habits+tasks,done,study,fit,habits,tasks}};
+TOOLS.m21=function(b){
+ const t=T(),wk=lastDays(7),y=t.slice(0,4),wd=new Date().getDay();
+ const planned=Object.keys(plan()).reduce((s,m)=>s+planFor(m,wd).length,0),dn=points(t).done,hb=data.habits.length,hdone=data.habits.filter(a=>a.days?.includes(t)).length,sc=score(t);
+ H(b,`<b>ഇന്ന്</b><div class="row">${ringH(pct(dn,planned),"#4ade80","Schedule")}${ringH(pct(hdone,hb),"#c084fc","Habits")}${ringH(sc?.v||0,"#fb923c","Health")}</div>`);
+ const P=wk.map(points),sum_=k=>Math.round(P.reduce((s,p)=>s+p[k],0)*10)/10;
+ H(b,`<b>ഈ 7 ദിവസം</b>${graph(P.map(p=>p.all),wk.map(d=>DN[new Date(d+"T12:00").getDay()]),"#38bdf8")}<small>Tasks ${sum_("tasks")} · Schedule ${sum_("done")} · Study ${sum_("study")} · Workout ${sum_("fit")} · Habits ${sum_("habits")}</small>`);
+ const weeks=[0,0,0,0,0],mdays=+t.slice(8);for(let i=1;i<=mdays;i++)weeks[(i-1)/7|0]+=points(t.slice(0,8)+String(i).padStart(2,"0")).all;
+ H(b,`<b>ഈ മാസം (ആഴ്ച തിരിച്ച്)</b>${graph(weeks,["W1","W2","W3","W4","W5"],"#4ade80")}`);
+ const sel=H(b,`<b>🏆 വർഷം</b><select></select><div></div>`),s=q1(sel,"select"),o=q1(sel,"div"),M="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+ const years=new Set([y,...Object.keys(S("log",{})),...Object.keys(S("done",{}))].map(d=>d.slice(0,4)));s.innerHTML=[...years].sort().reverse().map(v=>`<option>${v}</option>`).join("");
+ const draw=()=>{const m=M.map(()=>({all:0,study:0,fit:0,sl:0}));for(let d=s.value+"-01-01";d.startsWith(s.value)&&d<=t;d=iso(d,1)){const p=points(d),r=m[+d.slice(5,7)-1];r.all+=p.all;r.study+=p.study;r.fit+=p.fit;r.sl+=hd(d).sleep?.mins||0}
+  const best=k=>{const v=m.map(r=>r[k]),mx=Math.max(...v);return mx?M[v.indexOf(mx)]:"—"};
+  o.innerHTML=graph(m.map(r=>Math.round(r.all)),M.map(v=>v[0]),"#c084fc")+`<p>🏆 Best month: <b>${best("all")}</b><br><small>Study: ${best("study")} · Workout: ${best("fit")} · Sleep: ${best("sl")}</small></p>`};s.onchange=draw;draw();
+ const spend=M.map((_,i)=>data.expenses.filter(a=>(a.date||a.created||"").startsWith(y+"-"+String(i+1).padStart(2,"0"))).reduce((s,a)=>s+(+a.amt||0),0));
+ H(b,`<b>💰 ചെലവ് ${y}</b>${graph(spend,M.map(v=>v[0]),"#2dd4bf")}<small>ആകെ ₹${spend.reduce((a,z)=>a+z,0)}</small>`);
+ H(b,`<button>📤 ആഴ്ചയിലെ report WhatsApp-ൽ</button>`).onclick=()=>open("https://wa.me/?text="+encodeURIComponent(`JARVIS weekly report\nTasks ${sum_("tasks")}, Schedule ${sum_("done")}, Study ${sum_("study")}, Workout ${sum_("fit")}, Habits ${sum_("habits")}`),"_blank","noopener");
+};
+
+/* ---------- other modules: ready content on top of existing tools ---------- */
+const extend=(k,before,after)=>{const old=TOOLS[k];TOOLS[k]=b=>{before?.(b);old?.(b);after?.(b)}};
+function lessons(box,title,rows){ /* lesson|question|right|wrong */
+ const c=H(box,`<b>${title}</b>`);rows.forEach(([t,q,a,w])=>{const d=document.createElement("details");d.innerHTML=`<summary style="padding:8px 0">${t.split(":")[0]}</summary><p>${t.split(":").slice(1).join(":")}</p><p><b>${q}</b></p>`;[a,w].sort(()=>Math.random()-.5).forEach(v=>{const e=document.createElement("button");e.className="ghost";e.textContent=v;e.onclick=()=>alert(v===a?"ശരി! ✅":"ശരിയുത്തരം: "+a);d.appendChild(e)});c.appendChild(d)})}
+extend("m2",null,b=>planUI(b,"m2"));
+extend("m3",null,b=>planUI(b,"m3"));
+extend("m6",null,b=>{H(b,"<b>പറഞ്ഞ് പരിശീലിക്കുക</b>").append(...["Could you please repeat that?","I would like to introduce myself.","Thank you for your time.","In my opinion, this is a good idea.","May I ask a question?"].map(s=>{const e=document.createElement("button");e.className="ghost";e.style.cssText="display:block;width:100%;text-align:left";e.textContent="🔊 "+s;e.onclick=()=>say(s,"en-IN");return e}));planUI(b,"m6")});
+extend("m8",null,b=>lessons(b,"🤖 ചെറിയ പാഠങ്ങൾ",[["Prompt: AI-യോട് വ്യക്തമായി ചോദിച്ചാൽ നല്ല ഉത്തരം കിട്ടും. ആർക്ക്, എന്തിന്, ഏത് രൂപത്തിൽ എന്ന് പറയുക.","നല്ല prompt ഏത്?","PSC-ക്ക് 5 GK ചോദ്യം തരൂ","ചോദ്യം തരൂ"],["Fact check: AI തെറ്റ് പറയാം. പ്രധാന കാര്യങ്ങൾ ഔദ്യോഗിക source-ൽ നോക്കുക.","AI പറഞ്ഞ തീയതി?","Source-ൽ ഉറപ്പാക്കും","അതേപടി വിശ്വസിക്കും"],["Cloud backup: ഫയലുകളുടെ ഒരു copy phone-ന് പുറത്ത് വെക്കുക.","Phone നഷ്ടപ്പെട്ടാൽ രക്ഷ?","Backup","Screen guard"]]));
+extend("m9",null,b=>lessons(b,"🛡️ Scam തിരിച്ചറിയുക",[["OTP: ബാങ്ക് ഒരിക്കലും OTP ചോദിക്കില്ല.","'ബാങ്കിൽ നിന്നാണ്, OTP പറയൂ' — എന്ത് ചെയ്യും?","Call cut ചെയ്യും","OTP പറയും"],["Link: സമ്മാനം കിട്ടി എന്ന link തട്ടിപ്പാകാം.","'Lottery അടിച്ചു, click ചെയ്യൂ'?","Click ചെയ്യില്ല","Details കൊടുക്കും"],["Digital arrest: വീഡിയോ call-ൽ അറസ്റ്റ് എന്നത് തട്ടിപ്പാണ്. 1930-ൽ വിളിക്കുക.","പോലീസ് ആണെന്ന് പറഞ്ഞ് പണം ചോദിച്ചാൽ?","Cut ചെയ്ത് 1930","പണം അയക്കും"]]));
+extend("m10",null,b=>{const P=x("pages",{});data.m10.forEach(a=>{const p=P[a.id]||[0,0],c=H(b,`📖 <b>${esc(a.title)}</b><div class="row"><input type="number" value="${p[0]||""}" placeholder="വായിച്ച page"><input type="number" value="${p[1]||""}" placeholder="ആകെ page"></div>${bar(pct(p[0],p[1]))}<small>${pct(p[0],p[1])}%</small>`),i=c.querySelectorAll("input");i.forEach(e=>e.onchange=()=>{P[a.id]=[+i[0].value,+i[1].value];save();go("m10")})})});
+function goals(box,key,title){const G=x(key,[]),c=H(box,`<b>${title}</b>${G.map((g,i)=>`<div class="entry">${esc(g.n)} · ₹${g.got}/₹${g.need}${bar(pct(g.got,g.need))}<button data-p="${i}">+ ₹</button><button class="ghost red" data-x="${i}">✕</button></div>`).join("")}<input placeholder="പേര്"><input type="number" placeholder="Target ₹"><button data-a>Add</button>`);
+ q1(c,"[data-a]").onclick=()=>{const [n,v]=c.querySelectorAll("input");if(!n.value.trim()||!(+v.value>0))return alert("പേരും തുകയും നൽകുക");G.push({n:n.value.trim(),need:+v.value,got:0});save();go(cur)};
+ c.querySelectorAll("[data-p]").forEach(e=>e.onclick=()=>{const v=+prompt("എത്ര ₹?");if(v){G[e.dataset.p].got+=v;save();go(cur)}});
+ c.querySelectorAll("[data-x]").forEach(e=>e.onclick=()=>{if(confirm("Delete?")){G.splice(+e.dataset.x,1);save();go(cur)}})}
+extend("m14",null,b=>goals(b,"savings","🐷 Savings goals"));
+extend("m16",null,b=>goals(b,"trips","🧳 Trip budget (മാറ്റിവെച്ച തുക)"));
+extend("m13",null,b=>planUI(b,"m13"));
+extend("m15",null,b=>planUI(b,"m15"));
+extend("m17",null,b=>{const W=["KERALA","SCHOOL","PLANET","FRIEND","GARDEN","MEMORY","LIBRARY","WINDOW","MARKET","DOCTOR"],c=H(b,`<b>വാക്ക് ശരിയാക്കുക</b><div class="big"></div><input><button>Check</button>`);let w;const n=()=>{w=rand(W);let s;do s=[...w].sort(()=>Math.random()-.5).join("");while(s===w);q1(c,".big").textContent=s;q1(c,"input").value=""};q1(c,"button").onclick=()=>{alert(q1(c,"input").value.trim().toUpperCase()===w?"ശരി! 🎉":"ഉത്തരം: "+w);n()};n();planUI(b,"m17")});
+extend("m18",b=>{const C="India:New Delhi,Japan:Tokyo,France:Paris,Egypt:Cairo,Kenya:Nairobi,Peru:Lima,Canada:Ottawa,Australia:Canberra,Brazil:Brasília,Nepal:Kathmandu,Bhutan:Thimphu,Italy:Rome,Spain:Madrid,Thailand:Bangkok,Norway:Oslo,Turkey:Ankara".split(",").map(s=>s.split(":")),c=H(b,"");const n=()=>{const a=rand(C),o=[a[1],...C.filter(v=>v!==a).sort(()=>Math.random()-.5).slice(0,3).map(v=>v[1])].sort(()=>Math.random()-.5);c.innerHTML=`<b>🌍 ${a[0]}-യുടെ തലസ്ഥാനം?</b><br>`;o.forEach(v=>{const e=document.createElement("button");e.textContent=v;e.onclick=()=>{alert(v===a[1]?"ശരി!":"ഉത്തരം: "+a[1]);n()};c.appendChild(e)})};n()});
+extend("m20",null,b=>{const n=S("challenge",[]).length;H(b,`<b>Badges</b><div class="row">${[[3,"🥉"],[7,"🥈"],[30,"🥇"],[100,"🏆"]].map(([k,i])=>ringH(pct(n,k),"#fbbf24",k+" ദിവസം",n>=k?i:n)).join("")}</div>`);planUI(b,"m20")});
+extend("m23",null,b=>planUI(b,"m23"));
+NOLIST.push("m19");
+
+/* ---------- assistant: Malayalam + own data, else hand to Claude ---------- */
+const command0=command;
+command=function(s){
+ const l=s.toLowerCase().trim(),t=T(),y=iso(t,-1);let m;
+ if(/^(add|spent|open|search|find) /.test(l))return command0(s);
+ if(/^[\d\s+\-*\/().]+$/.test(l)&&/\d/.test(l)){try{return"= "+Function('"use strict";return('+l+')')()}catch(e){}}
+ if(m=s.match(/^(?:ടാസ്ക്|task) (?:ചേർക്കൂ|ചേർക്കുക)? ?(.+)/i))return add("tasks",{title:m[1]})?"Task ചേർത്തു":"Not saved";
+ if(/(ചെലവ്|spent|expense).*(മാസം|month)|(മാസം|month).*(ചെലവ്|spent|expense)/.test(l))return"ഈ മാസം ചെലവ് ₹"+data.expenses.filter(a=>(a.date||a.created||"").startsWith(t.slice(0,7))).reduce((v,a)=>v+(+a.amt||0),0);
+ if(/ഉറങ്ങി|ഉറക്കം|sleep|slept/.test(l)){const h=hd(/ഇന്നലെ|yesterday/.test(l)?y:t).sleep;return h?"ഉറക്കം: "+hhmm(h.mins):"ഉറക്കം രേഖപ്പെടുത്തിയിട്ടില്ല"}
+ if(/വെള്ളം|water/.test(l))return"ഇന്ന് വെള്ളം: "+(hd().water||0)+" ml";
+ if(/ടാസ്ക്|task.*(entha|today)|ഇന്നത്തെ|innathe/.test(l)&&!/^add/.test(l))return"ബാക്കി tasks: "+(data.tasks.filter(a=>!a.done).map(a=>a.title).join(", ")||"ഒന്നുമില്ല");
+ if(/psc|quiz|ക്വിസ്/.test(l)){setTimeout(()=>go("m4"),300);return"PSC Quiz തുറക്കുന്നു"}
+ if(/bible|ബൈബിൾ/.test(l)){setTimeout(()=>go("m7"),300);return"Bible തുറക്കുന്നു"}
+ if(/സമയം/.test(l))return new Date().toLocaleTimeString();
+ const r=command0(s);
+ if(r.startsWith("I understand")){setTimeout(()=>{if($("log")){const e=document.createElement("button");e.textContent="Claude-ൽ ചോദിക്കുക ↗";e.onclick=()=>{navigator.clipboard.writeText(s).catch(()=>{});open("https://claude.ai/new","_blank","noopener")};$("log").appendChild(e)}},0);return"ഇതിന് app-ൽ ഉത്തരം ഇല്ല. Button അമർത്തിയാൽ ചോദ്യം copy ആകും; Claude-ൽ paste ചെയ്യുക."}
+ return r;
+};
+
+/* ---------- studio extras: stickers, frames, more presets ---------- */
+Object.assign(PRESETS,{Sunset:[108,105,100,130,0,40,10],Noir:[90,150,100,0,0,0,0],Soft:[110,88,100,95,0,8,5],Pop:[105,130,100,175,0,0,0]});
+const studio0=studio;
+studio=function(){studio0();const add_=()=>{const tx=$("tx");if(!tx||$("stk"))return;const d=document.createElement("div");d.id="stk";"😀 😍 🎉 ❤️ ⭐ 🔥 🌸 👑 🎂 👍 🙏 ✨ ഓണാശംസകൾ ജന്മദിനാശംസകൾ".split(" ").forEach(s=>{const e=document.createElement("button");e.className="ghost";e.textContent=s;e.onclick=()=>{tx.value=s;$("tool").value="text";$("pc").style.touchAction="none";alert("ഫോട്ടോയിൽ വെക്കേണ്ട സ്ഥലത്ത് തൊടുക")};d.appendChild(e)});tx.after(d);
+  const f=document.createElement("button");f.textContent="🖼 Frame";f.onclick=()=>{const c=$("pc"),g=c.getContext("2d"),w=Math.max(8,c.width*.03);g.strokeStyle=$("tc").value;g.lineWidth=w;g.strokeRect(w/2,w/2,c.width-w,c.height-w);$("apply").click()};d.after(f)};
+ add_();$("tp").addEventListener("click",add_)};
+
+/* ---------- language switch for menus and buttons ---------- */
+const UI=`Home|ഹോം
+Jarvis|ജാർവിസ്
+Studio|സ്റ്റുഡിയോ
+Backup|ബാക്കപ്പ്
+← Dashboard|← ഡാഷ്ബോർഡ്
+My Tasks|എന്റെ ജോലികൾ
+Daily Notes|കുറിപ്പുകൾ
+Calendar|കലണ്ടർ
+Habit Tracker|ശീലങ്ങൾ
+Study Planner|പഠന പദ്ധതി
+Goals & Dreams|ലക്ഷ്യങ്ങൾ
+Expense Tracker|ചെലവുകൾ
+Daily Routine|ദിനചര്യ
+Ideas & Projects|ആശയങ്ങൾ
+Shopping List|വാങ്ങാനുള്ളവ
+Important Records|പ്രധാന രേഖകൾ
+Journal & Memories|ഡയറി
+JARVIS Assistant|ജാർവിസ് സഹായി
+Daily Life|ദൈനംദിന ജീവിതം
+Study & Assignments|അസൈൻമെന്റ്
+GK, Affairs & Quiz|PSC ക്വിസ്
+Language Learning|ഭാഷാ പഠനം
+Communication Skills|സംസാരശേഷി
+Bible Companion|ബൈബിൾ
+AI & Digital Skills|ഡിജിറ്റൽ കഴിവുകൾ
+Cybersecurity|സൈബർ സുരക്ഷ
+Book World|പുസ്തകങ്ങൾ
+Fitness Trainer|ഫിറ്റ്നസ്
+Food & Nutrition|ഭക്ഷണം & ഉറക്കം
+Health & Care|ആരോഗ്യം
+Money Manager|പണം
+Room & Life Organizer|മുറി ക്രമീകരണം
+Travel Planner|യാത്ര
+Brain Training|ബുദ്ധി പരിശീലനം
+World Explorer|ലോകം
+Decision Assistant|തീരുമാനം
+Skill Challenge|ചലഞ്ച്
+Progress Dashboard|പുരോഗതി
+Knowledge Hub|അറിവ്
+Digital Wellbeing|ഡിജിറ്റൽ ക്ഷേമം
+Photo & Video Studio|ഫോട്ടോ & വീഡിയോ
+ALL MODULES|എല്ലാ വിഭാഗങ്ങളും
+COLOUR|നിറം
+Today|ഇന്ന്
+Save|സേവ്
+Cancel|റദ്ദാക്കുക
+Cancel edit|റദ്ദാക്കുക
+Edit|തിരുത്തുക
+Delete|മായ്ക്കുക
+Done|തീർന്നു
+Undo|തിരികെ
+Open|തുറക്കുക
+Add|ചേർക്കുക
+➕ Add|➕ ചേർക്കുക
+➕ പുതിയത് ചേർക്കുക|➕ Add new
+🔎 Search|🔎 തിരയുക
+🔎 Search everything|🔎 എല്ലാം തിരയുക
+Title|തലക്കെട്ട്
+Details|വിവരങ്ങൾ
+Details (optional)|വിവരങ്ങൾ
+Enter title|തലക്കെട്ട്
+Priority|മുൻഗണന
+Due date|അവസാന തീയതി
+Repeat|ആവർത്തനം
+Date|തീയതി
+Time|സമയം
+Type|തരം
+Category|വിഭാഗം
+Download Backup|ബാക്കപ്പ് എടുക്കുക
+Restore Backup|ബാക്കപ്പ് തിരികെ
+🗓 Day schedule|🗓 ദിവസ പദ്ധതി
+✨ Ready-made plan|✨ തയ്യാർ പദ്ധതി
+🔔 Today|🔔 ഇന്ന്
+🏠 Home|🏠 ഹോം
+🤖 Jarvis|🤖 ജാർവിസ്
+🎬 Studio|🎬 സ്റ്റുഡിയോ
+💾 Backup|💾 ബാക്കപ്പ്
+All|എല്ലാം
+Pending|ബാക്കി
+Start|തുടങ്ങുക
+Stop|നിർത്തുക
+Check|പരിശോധിക്കുക
+Next|അടുത്തത്`.split("\n").map(l=>l.split("|"));
+const toML=new Map(UI),toEN=new Map(UI.map(a=>[a[1],a[0]]));
+function translate(root){const ml=S("ui","en")==="ml",map=ml?toML:toEN,keepEn=/[\u0d00-\u0d7f]/;
+ const tr=v=>{const k=v.trim();if(!k)return v;const r=map.get(k);if(r&&!(ml===false&&!keepEn.test(k)))return v.replace(k,r);return v};
+ root.querySelectorAll?.("option:not([value])").forEach(o=>o.setAttribute("value",o.textContent));
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement.closest("strong,textarea,script,svg,.entry"))continue;const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
+ root.querySelectorAll?.("input[placeholder]").forEach(i=>{const v=tr(i.placeholder);if(v!==i.placeholder)i.placeholder=v})}
+new MutationObserver(()=>translate(document.body)).observe(document.body,{childList:true,subtree:true});
+function setUI(){data._x.ui=S("ui","en")==="ml"?"en":"ml";save();$("lang").textContent=data._x.ui==="ml"?"English":"മലയാളം";translate(document.body);go(cur==="today"?"today":cur)}
+
+/* ---------- routing ---------- */
+const go0=go;
+go=function(k){
+ theme();
+ if(k==="today"){go0("");cleanup.forEach(f=>f());cleanup=[];cur="today";todayPage();return}
+ go0(k);
+};
+
+load();if(data._x.ui==="ml")$("lang").textContent="English";go(data._x.noToday||locked?"":"today");
 </script>
 </body>
 </html>
